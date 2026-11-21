@@ -1,0 +1,70 @@
+.documents-empty {
+    padding-top: 34px;
+}
+
+.documents-visual {
+    position: relative;
+    width: 120px;
+    height: 92px;
+}
+
+.documents-sheet {
+    position: absolute;
+    top: 10px;
+    width: 60px;
+    height: 76px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--elev-2), 0 0 0 1px var(--hairline);
+}
+
+.documents-sheet::before,
+.documents-sheet::after {
+    content: "";
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--soft-strong);
+}
+
+.documents-sheet::before {
+    top: 18px;
+}
+
+.documents-sheet::after {
+    top: 28px;
+    right: 22px;
+}
+
+.documents-sheet--left {
+    left: 8px;
+    transform: rotate(-12deg);
+}
+
+.documents-sheet--right {
+    right: 8px;
+    transform: rotate(12deg);
+}
+
+.documents-sheet--front {
+    left: 30px;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    box-shadow: var(--elev-2), inset 0 0 0 1px var(--accent-border);
+}
+
+.documents-sheet--front::before,
+.documents-sheet--front::after {
+    display: none;
+}
+
+.documents-sheet--front .icon {
+    width: 24px;
+    height: 24px;
+}
