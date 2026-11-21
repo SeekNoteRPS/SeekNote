@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react';
 
 // Pending File objects per knowledge space. This layer never reads, uploads or processes text.
-const SUPPORTED = /\.(txt|md)$/i;
 const EMPTY = [];
 const keyOf = (file) => JSON.stringify([file.name, file.size, file.lastModified]);
 
-export function useFileQueue(spaceId) {
+export function useFileQueue(spaceId, extensions = ['.txt']) {
   const [bySpace, setBySpace] = useState({});
   const entries = bySpace[spaceId] ?? EMPTY;
 
@@ -17,7 +16,7 @@ export function useFileQueue(spaceId) {
     const accepted = [];
     let skipped = 0;
     for (const file of files) {
-      if (SUPPORTED.test(file.name)) accepted.push({ key: keyOf(file), file });
+      if (extensions.some((ext) => file.name.toLowerCase().endsWith(ext))) accepted.push({ key: keyOf(file), file });
       else skipped += 1;
     }
     if (accepted.length) {
@@ -28,7 +27,7 @@ export function useFileQueue(spaceId) {
       });
     }
     return { added: accepted.length, skipped };
-  }, [update]);
+  }, [update, extensions.join(',')]);
 
   const remove = useCallback((key) => update((current) => current.filter((entry) => entry.key !== key)), [update]);
   // Drop everything queued for a deleted space.
