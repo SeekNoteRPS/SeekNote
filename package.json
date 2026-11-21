@@ -7,9 +7,17 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test \"src/**/*.test.mjs\""
+    "test": "node --test \"src/**/*.test.mjs\"",
+    "predev": "npm run prepare",
+    "prebuild": "npm run prepare",
+    "prepare": "node scripts/prepare-runtime.mjs && npm run build:extension",
+    "build:extension": "npm --prefix extensions/markdown run build",
+    "check": "node scripts/check.mjs",
+    "test:e2e": "playwright test",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@vitejs/plugin-react": "6.1.2",
     "vite": "8.3.5"
   },
@@ -17,6 +25,7 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

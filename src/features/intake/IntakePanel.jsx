@@ -21,7 +21,7 @@ function StageHead({ index, step, state, aside }) {
   );
 }
 
-function QueuedFile({ entry, index, onRemove }) {
+function QueuedFile({ entry, index, onRemove, job, busy }) {
   const [leaving, setLeaving] = useState(false);
   const { file } = entry;
   const remove = () => (prefersReducedMotion() ? onRemove(entry.key) : setLeaving(true));
@@ -35,15 +35,16 @@ function QueuedFile({ entry, index, onRemove }) {
       <div className="queued-file-details">
         <strong title={file.name}>{file.name}</strong>
         <span>{t('progress.fileDetails', { size: formatSize(file.size) })}</span>
+        {job && <span role={job.state === 'error' ? 'alert' : 'status'} className={job.state === 'error' ? 'file-error' : ''}>{job.state === 'error' ? t(`kb.errors.${job.code}`) : job.state === 'done' ? t('kb.done') : t(`progress.stages.${job.stage}`)}</span>}
       </div>
-      <button className="icon-button icon-button--sm" type="button" onClick={remove} aria-label={t('progress.removeFile', { name: file.name })} title={t('common.remove')}><Icon name="x" /></button>
+      <button className="icon-button icon-button--sm" type="button" onClick={remove} disabled={busy} aria-label={t('progress.removeFile', { name: file.name })} title={t('common.remove')}><Icon name="x" /></button>
     </li>
   );
 }
 
 // The whole add → process → index flow, inline in the page centre. Three stages on one
 // surface, connected left to right; the stage headers double as the getting-started guide.
-export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, model }) {
+export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, model, knowledge, spaceId }) {
   const notify = useToast();
   const modelStatus = modelState(model, model.precision);
   const processHint = !model.weight ? null
@@ -62,6 +63,9 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
   const pagerRef = useRef(null);
   const [visibleStage, setVisibleStage] = useState(0);
   const count = queue.entries.length;
+  const status = knowledge.stages[spaceId];
+  const stageIndex = STAGES.indexOf(status?.stage);
+  const percent = status?.stage === 'done' ? 100 : stageIndex < 0 ? 0 : (stageIndex + 1) * 25;
   const previousCount = useRef(count);
 
   // Carousel mode is purely CSS (container query); the pager is only displayed in that mode.
@@ -148,6 +152,11 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
         <span className="intake-privacy"><Icon name="lock" /><span>{t('import.privacy')}</span></span>
       </header>
 
+      <div className="connector-controls">
+        <label><input type="checkbox" checked={knowledge.markdown} disabled={knowledge.busy || knowledge.loading} onChange={(e) => knowledge.toggleMarkdown(e.target.checked)} />{t('kb.markdown')}</label>
+        <span>{t('kb.memoryNote')}</span>
+        {knowledge.failures.map((failure) => <span role="alert" key={failure.id}>{t('kb.extensionError', { name: failure.id })}</span>)}
+      </div>
       {/* Phones: the stages become a swipe carousel; this pager shows and jumps between them. */}
       <div ref={pagerRef} className="intake-pager" role="group" aria-label={t('intake.pagerLabel')}>
         {STEPS.map((step, index) => (
@@ -169,7 +178,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
         {/* 1 · Add */}
         <li className={cx('intake-stage', `is-${state.add}`)} aria-current={state.add === 'current' ? 'step' : undefined}>
           <StageHead index={1} step="add" state={state.add} />
-          <input ref={fileInputRef} type="file" accept=".txt,.md" multiple hidden onChange={(event) => { addFiles(event.target.files); event.target.value = ''; }} />
+          <input ref={fileInputRef} type="file" accept={knowledge.registry.extensions().join(',')} multiple hidden onChange={(event) => { addFiles(event.target.files); event.target.value = ''; }} />
           {mode === 'file' ? (
             <div ref={dropZoneRef} className={cx('intake-drop', overZone && 'is-dragover')} onClick={(event) => { if (!event.target.closest('button')) fileInputRef.current?.click(); }}>
               <span className="intake-drop-icon" aria-hidden="true"><Icon name="upload" /></span>
@@ -181,7 +190,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
                 <button ref={chooseRef} className="button button--secondary" type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('import.chooseLabel')}><Icon name="plus" /><span>{t('import.choose')}</span></button>
                 <button className="text-button" type="button" onClick={openPaste}><Icon name="paste" /><span>{t('import.paste')}</span></button>
               </div>
-              <span className="format-tags" aria-label={t('import.formatsLabel')}><span>.txt</span><span>.md</span></span>
+              <span className="format-tags" aria-label={t('import.formatsLabel')}>{knowledge.registry.extensions().map((ext) => <span key={ext}>{ext}</span>)}</span>
             </div>
           ) : (
             <div className="intake-paste">
@@ -203,12 +212,12 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
             index={2}
             step="process"
             state={state.process}
-            aside={count > 0 && <button ref={clearRef} className="text-button" type="button" onClick={() => { queue.clear(); requestAnimationFrame(() => chooseRef.current?.focus()); }}>{t('progress.clear')}</button>}
+            aside={count > 0 && <button ref={clearRef} className="text-button" type="button" disabled={knowledge.busy} onClick={() => { queue.clear(); requestAnimationFrame(() => chooseRef.current?.focus()); }}>{t('progress.clear')}</button>}
           />
           <p className="sr-only" role="status" aria-live="polite">{count ? t('progress.description', { count }) : ''}</p>
           {count > 0 ? (
             <ScrollArea as="ul" className="queue-scroll" viewportClassName="queue-list" aria-label={t('progress.filesLabel')}>
-              {queue.entries.map((entry, index) => <QueuedFile key={entry.key} entry={entry} index={index} onRemove={removeOne} />)}
+              {queue.entries.map((entry, index) => <QueuedFile key={entry.key} entry={entry} index={index} onRemove={removeOne} job={knowledge.jobs[spaceId + ':' + entry.key]} busy={knowledge.busy} />)}
             </ScrollArea>
           ) : (
             <div className="queue-empty">
@@ -219,9 +228,9 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
           <div className="queue-footer">
             {/* One button. If the selected weights aren't local yet, processing downloads them
                 first; the button says so in its second line and fills while they download. */}
-            <button className={cx('button button--primary button--block process-button', modelStatus.state === 'loading' && 'is-loading')} style={{ '--p': modelStatus.fraction }} type="button" disabled>
+            <button className={cx('button button--primary button--block process-button', modelStatus.state === 'loading' && 'is-loading')} style={{ '--p': modelStatus.fraction }} type="button" disabled={!count || knowledge.busy || knowledge.loading || Boolean(model.job)} onClick={() => knowledge.process(spaceId, [...queue.entries], queue.remove).finally(() => model.refresh().catch(() => {}))}>
               <span className="process-fill" aria-hidden="true" />
-              <span className="process-main"><Icon name="zap" /><span>{count ? t('intake.startCount', { count }) : t('progress.start')}</span></span>
+              <span className="process-main"><Icon name="zap" /><span>{knowledge.busy ? t('kb.processing') : count ? t('intake.startCount', { count }) : t('progress.start')}</span></span>
               {processHint && <span className="process-hint">{processHint}</span>}
             </button>
           </div>
@@ -233,17 +242,17 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
           <StageHead index={3} step="index" state={state.index} />
           <ol className="pipeline" aria-label={t('progress.stagesLabel')}>
             {STAGES.map((stage) => (
-              <li key={stage}><span className="pipeline-dot" aria-hidden="true" /><span>{t(`progress.stages.${stage}`)}</span><span className="pipeline-state">{t('progress.notStarted')}</span></li>
+              <li key={stage}><span className="pipeline-dot" aria-hidden="true" /><span>{t(`progress.stages.${stage}`)}</span><span className="pipeline-state">{status?.stage === 'done' || STAGES.indexOf(stage) < stageIndex ? t('kb.done') : STAGES.indexOf(stage) === stageIndex ? t('kb.processing') : t('progress.notStarted')}</span></li>
             ))}
           </ol>
           <div className="pipeline-progress">
-            <div className="pipeline-label"><span>{t('progress.overall')}</span><span>0%</span></div>
-            <progress className="progress-bar" value={0} max={100} aria-label={t('progress.barLabel')} aria-valuetext={t('progress.barValue')} />
+            <div className="pipeline-label"><span>{t('progress.overall')}</span><span>{percent}%</span></div>
+            <progress className="progress-bar" value={percent} max={100} aria-label={t('progress.barLabel')} aria-valuetext={`${percent}%`} />
           </div>
           <dl className="pipeline-stats">
-            <div><dt>{t('progress.identified')}</dt><dd className="stat-pending">{t('progress.unidentified')}</dd></div>
-            <div><dt>{t('progress.processed')}</dt><dd>{t('progress.entryCount', { count: 0 })}</dd></div>
-            <div><dt>{t('progress.saved')}</dt><dd>{t('progress.entryCount', { count: 0 })}</dd></div>
+            <div><dt>{t('progress.identified')}</dt><dd className="stat-pending">{status?.chunks ?? t('progress.unidentified')}</dd></div>
+            <div><dt>{t('progress.processed')}</dt><dd>{t('progress.entryCount', { count: status?.chunks ?? 0 })}</dd></div>
+            <div><dt>{t('progress.saved')}</dt><dd>{t('progress.entryCount', { count: status?.chunks ?? 0 })}</dd></div>
           </dl>
         </li>
       </ol>

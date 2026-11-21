@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconSprite } from './components/Icon.jsx';
 import { ToastProvider, useToast } from './components/Toast.jsx';
 import { AppearanceDialog } from './features/appearance/AppearanceDialog.jsx';
@@ -16,22 +16,22 @@ import { useBackendProbe } from './hooks/useBackendProbe.js';
 import { useFileQueue } from './hooks/useFileQueue.js';
 import { useLocale } from './hooks/useLocale.js';
 import { useModel } from './hooks/useModel.js';
+import { useKnowledge } from './hooks/useKnowledge.js';
 import { useSpaces } from './hooks/useSpaces.js';
 import { useWindowFileDrop } from './hooks/useWindowFileDrop.js';
 import { t } from './i18n/index.js';
 import { pickSuggestions } from './lib/suggestions.js';
 
-// Indexed documents per space. Empty until local processing writes to seekdb; each entry will
-// carry { id, addedAt, candidates } (see lib/suggestions.js → extractCandidates).
-const INDEXED_DOCUMENTS = [];
+// Suggestions come from indexed documents in the active in-memory space.
 const HISTORY_LIMIT = 8;
 
 function Workspace() {
   // Subscribing here re-renders the whole tree on a language switch without losing state.
   useLocale();
   const spaces = useSpaces(t('workspace.defaultName'));
-  const queue = useFileQueue(spaces.active);
-  const probe = useBackendProbe();
+  const knowledge = useKnowledge();
+  const queue = useFileQueue(spaces.active, knowledge.registry.extensions());
+  const probe = useBackendProbe(knowledge.initialized);
   const model = useModel(probe.backend);
   const notify = useToast();
   const [dialog, setDialog] = useState(null);
@@ -46,7 +46,14 @@ function Workspace() {
   const dropZoneRef = useRef(null);
   const closeDialog = () => setDialog(null);
   const focusIntake = () => intakeRef.current?.focus();
-  const documentCount = INDEXED_DOCUMENTS.length;
+  const documents = knowledge.store.documents(spaces.active);
+  const documentCount = documents.length;
+  const searchVersion = useRef(0);
+  useEffect(() => {
+    searchVersion.current += 1;
+    setQuery(null);
+    setView('results');
+  }, [spaces.active]);
   const history = historyBySpace[spaces.active] ?? [];
 
   // Files dropped anywhere on the page land in the intake queue, which scrolls into view.
@@ -56,26 +63,35 @@ function Workspace() {
     if (added) intakeRef.current?.reveal();
   }, dropZoneRef);
 
-  // Sidebar view of every space: indexed docs, pending files, backing seekdb collection.
+  // Sidebar view of every space: indexed docs, pending files, stable space identifier.
   const spaceItems = spaces.spaces.map((space) => {
     const name = spaces.labelOf(space);
-    return { id: space.id, name, initial: [...name][0].toLocaleUpperCase(), count: 0, queued: queue.countOf(space.id), collection: spaces.collectionOf(space) };
+    return { id: space.id, name, initial: [...name][0].toLocaleUpperCase(), count: knowledge.store.documents(space.id).length, queued: queue.countOf(space.id), collection: spaces.collectionOf(space) };
   });
 
-  const suggestions = useMemo(() => pickSuggestions({ documents: INDEXED_DOCUMENTS, history }), [history]);
+  const suggestions = useMemo(() => pickSuggestions({ documents: knowledge.store.documents(spaces.active), history }), [history, knowledge.revision, spaces.active]);
 
-  function search(text) {
+  async function search(text) {
+    const version = ++searchVersion.current;
+    const spaceId = spaces.active;
     setView('results');
-    setQuery({ text, id: Date.now() });
+    setQuery({ text, id: version, state: 'loading', results: [] });
     setHistoryBySpace((previous) => {
       const list = previous[spaces.active] ?? [];
       return { ...previous, [spaces.active]: [text, ...list.filter((item) => item !== text)].slice(0, HISTORY_LIMIT) };
     });
+    try {
+      const results = await knowledge.search(text, spaceId);
+      if (version === searchVersion.current) setQuery({ text, id: version, state: 'done', results });
+    } catch (error) {
+      if (version === searchVersion.current) setQuery({ text, id: version, state: 'error', results: [], code: error.code ?? 'model_failed' });
+    }
   }
 
   function selectSpace(id) {
     if (id === spaces.active) return;
     spaces.select(id);
+    searchVersion.current += 1;
     setQuery(null);
     setView('results');
   }
@@ -86,6 +102,8 @@ function Workspace() {
     setPendingDelete(null);
     if (!space || !spaces.remove(space.id).ok) return;
     queue.dropSpace(space.id);
+    knowledge.dropSpace(space.id);
+    searchVersion.current += 1;
     setHistoryBySpace(({ [space.id]: _removed, ...rest }) => rest);
     if (space.id === spaces.active) {
       setQuery(null);
@@ -110,8 +128,8 @@ function Workspace() {
         <main className="canvas" key={spaces.active}>
           <BackendBanner probe={probe} />
           <SearchHero probe={probe} suggestions={suggestions} onOpenEngine={() => setDialog('engine')} onSearch={search} />
-          <IntakePanel ref={intakeRef} queue={queue} documentCount={documentCount} dropZoneRef={dropZoneRef} overZone={overZone} model={model} />
-          <BrowseView view={view} onViewChange={setView} query={query} documentCount={documentCount} onAddDocuments={focusIntake} />
+          <IntakePanel ref={intakeRef} queue={queue} documentCount={documentCount} dropZoneRef={dropZoneRef} overZone={overZone} model={model} knowledge={knowledge} spaceId={spaces.active} />
+          <BrowseView view={view} onViewChange={setView} query={query} documentCount={documentCount} documents={documents} onAddDocuments={focusIntake} onRemoveDocument={(id) => { knowledge.removeDocument(spaces.active, id); searchVersion.current += 1; setQuery(null); }} />
         </main>
       </AppShell>
       {dragging && !overZone && <DropOverlay />}
@@ -124,7 +142,6 @@ function Workspace() {
         onClose={(result) => {
           setSpaceRequest(null);
           if (result?.created) {
-            setQuery(null);
             notify(t('workspace.created', { name: result.created.name }));
           }
           if (result?.renamed) notify(t('spaces.renamed', { name: result.renamed }));

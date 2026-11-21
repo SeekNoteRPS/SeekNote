@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Dialog, DialogHeader } from '../../components/Dialog.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Phrases } from '../../components/Phrases.jsx';
 import { TabList, panelId, tabId } from '../../components/Tabs.jsx';
@@ -32,8 +33,9 @@ function GhostResults() {
   );
 }
 
-export function BrowseView({ view, onViewChange, query, documentCount, onAddDocuments }) {
+export function BrowseView({ view, onViewChange, query, documentCount, documents = [], onAddDocuments, onRemoveDocument }) {
   const sectionRef = useRef(null);
+  const [source, setSource] = useState(null);
   useEffect(() => { if (query) scrollIntoViewIfNeeded(sectionRef.current, 'start'); }, [query]);
 
   const items = [
@@ -51,7 +53,20 @@ export function BrowseView({ view, onViewChange, query, documentCount, onAddDocu
       {/* Both panes share one grid cell, so the well keeps one height when switching. */}
       <div className="well">
         <div className={cx('pane', view === 'results' && 'is-active')} role="tabpanel" id={panelId(PREFIX, 'results')} aria-labelledby={tabId(PREFIX, 'results')} inert={view !== 'results'}>
-          <div className="results-split">
+          {query ? <div className="live-results" aria-live="polite" aria-busy={query.state === 'loading'}>
+            <h3>{t('results.pendingTitle', { query: query.text })}</h3>
+            {query.state === 'loading' && <p role="status">{t('kb.searching')}</p>}
+            {query.state === 'error' && <p role="alert">{t(`kb.errors.${query.code}`)}</p>}
+            {query.state === 'done' && !query.results.length && <p>{t('kb.noResults')}</p>}
+            <ol className="result-list">
+              {query.results.map((hit) => <li key={hit.chunkId} className="result-card">
+                <div className="result-meta"><strong>{hit.fileName}</strong><span>{t('kb.score')} {hit.score.toFixed(4)}</span></div>
+                {hit.sectionPath.length > 0 && <p className="section-path">{hit.sectionPath.join(' › ')}</p>}
+                <p className="result-excerpt">{hit.text}</p>
+                <button className="text-button" type="button" onClick={() => setSource(hit)}>{t('kb.source')}</button>
+              </li>)}
+            </ol>
+          </div> : <div className="results-split">
             <GhostResults />
             <div className="results-copy">
               <h3 key={query?.id ?? 'idle'}>{title}</h3>
@@ -65,12 +80,20 @@ export function BrowseView({ view, onViewChange, query, documentCount, onAddDocu
                 ))}
               </ul>
             </div>
-          </div>
+          </div>}
         </div>
         <div className={cx('pane', view === 'library' && 'is-active')} role="tabpanel" id={panelId(PREFIX, 'library')} aria-labelledby={tabId(PREFIX, 'library')} inert={view !== 'library'}>
-          <LibraryEmpty onAdd={onAddDocuments} />
+          {documents.length ? <ul className="library-list">{documents.map((doc) => <li key={doc.id}>
+            <span><strong>{doc.fileName}</strong><small>{t('kb.chunks', { count: doc.chunks.length })}</small></span>
+            <div><button className="text-button" type="button" onClick={() => setSource({ fileName: doc.fileName, sectionPath: [], text: doc.chunks.map((chunk) => (chunk.sectionPath.join(' › ') || '') + '\n' + chunk.text).join('\n\n') })}>{t('kb.source')}</button>
+            <button className="text-button" type="button" onClick={() => onRemoveDocument(doc.id)}>{t('kb.remove')}</button></div>
+          </li>)}</ul> : <LibraryEmpty onAdd={onAddDocuments} />}
         </div>
       </div>
+      <Dialog open={Boolean(source)} onClose={() => setSource(null)} titleId="source-title" className="dialog--source">
+        <DialogHeader id="source-title" icon="file" title={source?.fileName ?? t('kb.sourceTitle')} closeLabel={t('common.close')} onClose={() => setSource(null)} />
+        <div className="source-body"><p>{source?.sectionPath?.join(' › ')}</p><pre>{source?.text}</pre></div>
+      </Dialog>
     </section>
   );
 }

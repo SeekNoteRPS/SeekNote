@@ -84,5 +84,5 @@ export function useModel(backend) {
     await refresh();
   }, [refresh]);
 
-  return { choice, setChoice, recommended, precision, weight, cached, job, error, storage, download, cancel, remove, persist };
+  return { choice, setChoice, recommended, precision, weight, cached, job, error, storage, download, cancel, remove, persist, refresh };
 }

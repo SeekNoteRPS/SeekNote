@@ -46,7 +46,7 @@
     "createAction": "Create space",
     "privacy": "On-device",
     "heroTitle": "Ask anything about your notes",
-    "heroDescription": "Describe what you need in a sentence. The most relevant passages come first, matched by meaning and keywords.",
+    "heroDescription": "Describe what you need. Search locally by meaning and inspect the original source.",
     "nameHint": "Documents and searches stay separate between spaces.",
     "nameErrors": {
       "empty": "Enter a space name.",
@@ -86,8 +86,8 @@
     "pendingTitle": "About “{query}”",
     "tipMeaningTitle": "By meaning",
     "tipMeaningText": "Different wording still finds it.",
-    "tipKeywordTitle": "By keyword",
-    "tipKeywordText": "Names, terms and IDs match exactly.",
+    "tipKeywordTitle": "Be specific",
+    "tipKeywordText": "Include terms and names to describe what you need.",
     "tipSourceTitle": "With sources",
     "tipSourceText": "Every result quotes the original text.",
     "noDocsText": "Nothing is searchable yet. Add and process documents above; results are then ranked by relevance.",
@@ -104,18 +104,18 @@
     "dropTitle": "Drop files here",
     "dropHint": "or anywhere on the page",
     "choose": "Choose files",
-    "chooseLabel": "Choose TXT or Markdown files",
+    "chooseLabel": "Choose document files",
     "pasteLabel": "Text to add",
     "pastePlaceholder": "Paste notes, meeting minutes or an article…",
     "charCount": "{count} characters",
     "addToQueue": "Add to queue",
     "pasteEmpty": "Paste some text first.",
     "pasteFilename": "pasted-note-{number}.txt",
-    "unsupported": "Skipped {count} unsupported file(s). Choose TXT or Markdown documents.",
+    "unsupported": "Skipped {count} files: format not enabled.",
     "privacy": "Processed in your browser, never uploaded",
     "formatsLabel": "Supported formats",
     "overlayTitle": "Drop to add",
-    "overlayHint": "TXT and Markdown documents"
+    "overlayHint": "Supports currently enabled document formats"
   },
   "progress": {
     "description": "{count} document(s) added, waiting to be processed.",
@@ -148,28 +148,29 @@
     "model": "Model",
     "backend": "Backend",
     "database": "Database",
-    "backendNote": "WebGPU is preferred; unsupported devices fall back to WASM automatically. Add ?backend=wasm to the URL to test the fallback.",
+    "backendNote": "Course edition uses local INT8 / WASM inference. Model cache persists; documents and index clear on reload.",
     "quality": "Recall@5",
     "sizeNote": "Sizes are ONNX weight files, tokenizer excluded.",
     "tabs": {
       "overview": "Overview",
       "models": "Models"
     },
-    "databaseValue": "seekdb · local",
+    "databaseValue": "In-memory vector index",
     "statusTitle": "Status"
   },
   "backend": {
-    "checking": "Checking device…",
-    "checkingShort": "Checking",
+    "checking": "Model not initialized",
+    "checkingShort": "Not initialized",
     "webgpu": "GPU accelerated · WebGPU",
     "webgpuShort": "WebGPU",
     "wasm": "Compatibility · WASM",
     "wasmShort": "WASM",
-    "bannerTitle": "Switched to compatibility mode (WASM)",
+    "bannerTitle": "Local INT8 / WASM engine ready",
     "reasons": {
       "unsupported": "This browser doesn't support WebGPU. Processing is slower, but everything still works.",
       "noAdapter": "No usable GPU was found. Processing is slower, but everything still works.",
-      "forced": "Compatibility mode forced with ?backend=wasm to test the fallback path."
+      "forced": "Compatibility mode forced with ?backend=wasm to test the fallback path.",
+      "course": "Processing and search reuse the same local model instance."
     },
     "dismiss": "Dismiss"
   },
@@ -212,7 +213,7 @@
     "lastSpace": "At least one space has to remain",
     "deleteTitle": "Delete “{name}”?",
     "deleteDescription": "Its documents, vector index and search history are removed from this device. This can't be undone.",
-    "collection": "seekdb collection",
+    "collection": "Space index",
     "contents": "Contents",
     "contentsValue": "{docs} docs · {queued} queued",
     "deleteAction": "Delete space",
@@ -272,7 +273,7 @@
         "total": "Query total"
       },
       "db": {
-        "search": "Hybrid search"
+        "search": "Vector search"
       }
     },
     "notes": {
@@ -285,14 +286,14 @@
         "embed": "Time to chunk and embed, plus the chunk count"
       },
       "index": {
-        "write": "Time to write to seekdb until the index refresh completes"
+        "write": "Atomic commit to the local in-memory index"
       },
       "query": {
         "embed": "Time to embed one question",
         "total": "Time from submitting a question to results ready"
       },
       "db": {
-        "search": "Time for one seekdb hybrid search"
+        "search": "Cosine similarity ranking in the current space"
       }
     },
     "logTitle": "Timing log",
@@ -314,5 +315,32 @@
     "vector": "Vectors",
     "dimensions": "{count}-dim",
     "database": "Storage"
+  },
+  "kb": {
+    "markdown": "Enable Markdown extension",
+    "memoryNote": "The index lives in this page. Import documents again after reloading.",
+    "extensionError": "Extension {name} failed to load. TXT remains available.",
+    "done": "Done",
+    "processing": "Processing…",
+    "searching": "Searching locally…",
+    "noResults": "No results. Import documents first.",
+    "score": "Cosine similarity",
+    "source": "View source",
+    "sourceTitle": "Original source",
+    "remove": "Remove document",
+    "chunks": "{count} chunks",
+    "errors": {
+      "unsupported_type": "This format is not enabled. Check extensions.",
+      "empty_document": "No body text to process.",
+      "parse_failed": "Parsing failed. Use UTF-8 text.",
+      "model_failed": "Local model loading or inference failed. Check assets and retry.",
+      "file_too_large": "File exceeds the 2 MB limit.",
+      "space_deleted": "The target space was deleted.",
+      "invalid_embedding": "Invalid model output. Please retry.",
+      "token_limit": "Text cannot fit the model token limit.",
+      "invalid_chunk_config": "Invalid chunk configuration.",
+      "empty_query": "Enter a question.",
+      "query_too_long": "Questions must not exceed 1000 characters."
+    }
   }
 }
