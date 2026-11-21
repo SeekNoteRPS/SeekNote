@@ -1,0 +1,416 @@
+/* Fixed-layout dialogs sized so content fits on one screen without a scrollbar.
+   Solid surfaces, no blur. Variants: centred (default) and side sheet (.dialog--sheet). */
+.dialog {
+  width: min(var(--dialog-width, 600px), calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elev-4);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialog-in var(--dur-4) var(--ease-decelerate) both;
+}
+
+.dialog::backdrop {
+  background: rgb(30 28 24 / .4);
+  background: var(--overlay);
+}
+
+.dialog[open]::backdrop {
+  animation: fade-in var(--dur-3) var(--ease-standard) both;
+}
+
+.dialog[data-closing] {
+  animation: dialog-out var(--dur-2) var(--ease-accelerate) forwards;
+}
+
+.dialog[data-closing]::backdrop {
+  animation: fade-out var(--dur-2) var(--ease-accelerate) forwards;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(.97);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(.98);
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 680;
+  letter-spacing: -.015em;
+  line-height: 1.35;
+}
+
+.dialog-header p {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.dialog-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dialog-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+/* Content is laid out to fit; overflow is only a safety net on very short screens and has no visible bar */
+.dialog-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.dialog-body::-webkit-scrollbar {
+  display: none;
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+
+.dialog-footer-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: auto;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.dialog--space {
+  --dialog-width: 480px;
+}
+
+.dialog--appearance {
+  --dialog-width: 540px;
+}
+
+.dialog--engine {
+  --dialog-width: 820px;
+}
+
+/* ---------- Side sheet (M3 side sheet / iPad inspector) ---------- */
+.dialog--sheet {
+  width: min(var(--sheet-width), 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-width: 0 0 0 1px;
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+.dialog--sheet[open] {
+  animation: side-in var(--dur-4) var(--ease-ios) both;
+}
+
+.dialog--sheet[data-closing] {
+  animation: side-out var(--dur-3) var(--ease-accelerate) forwards;
+}
+
+.dialog--sheet .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@keyframes side-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes side-out {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* ---------- Phones: every dialog becomes an iOS bottom sheet ---------- */
+@media (max-width: 560px) {
+
+  .dialog,
+  .dialog--sheet {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 12px);
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .dialog--sheet {
+    height: calc(100dvh - 48px);
+  }
+
+  .dialog[open],
+  .dialog--sheet[open] {
+    animation: sheet-in var(--dur-4) var(--ease-ios) both;
+  }
+
+  .dialog[data-closing],
+  .dialog--sheet[data-closing] {
+    animation: sheet-out var(--dur-3) var(--ease-accelerate) forwards;
+  }
+
+  .dialog::before {
+    content: "";
+    align-self: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 5px;
+    margin-top: var(--space-2);
+    border-radius: 99px;
+    background: var(--soft-strong);
+  }
+
+  .dialog-header {
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  }
+
+  .dialog-body {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .dialog-footer {
+    padding: var(--space-3) var(--space-5);
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .dialog-icon {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .dialog-header {
+    padding-block: var(--space-3);
+  }
+
+  .dialog-header p {
+    display: none;
+  }
+
+  .dialog-body {
+    padding-block: var(--space-3);
+  }
+}
+
+.dialog-footer-note>.icon {
+  width: 15px;
+  height: 15px;
+  color: var(--subtle);
+}
+
+/* ---------- Phones: sheets stop at 60% of the screen; content scrolls inside (no bar) ---------- */
+@media (max-width: 560px) {
+  .dialog {
+    max-height: 60dvh;
+  }
+
+  .dialog--appearance,
+  .dialog--engine {
+    height: 60dvh;
+  }
+
+  .dialog-body {
+    align-content: start;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ---------- Scale: 18px titles, 32px icon tiles, tighter header ---------- */
+.dialog-header {
+  padding: var(--space-4) var(--space-4) 14px var(--space-6);
+}
+
+.dialog-header h2 {
+  font-size: var(--text-xl);
+  font-weight: 660;
+}
+
+.dialog-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+/* ---------- Confirmation (delete space) ---------- */
+.dialog--confirm {
+  --dialog-width: 440px;
+}
+
+.dialog--confirm .dialog-icon {
+  background: color-mix(in oklab, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+.confirm-facts {
+  display: grid;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.confirm-facts>div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+}
+
+.confirm-facts>div+div {
+  border-top: 1px solid var(--hairline);
+}
+
+.confirm-facts dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.confirm-facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 560;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.confirm-facts code {
+  font: var(--text-xs)/1.5 var(--font-mono);
+}
+
+@media (max-width: 560px) {
+  .dialog-header {
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  }
+}
+
+/* ---------- Phones: sheet height by weight of the task ----------
+   Space dialogs (create / rename / delete) are quick, single-field decisions: 30% of the
+   screen (never below 240px, so the field and both buttons always fit). Appearance and the
+   engine keep 60%. Content scrolls inside the body if a short screen needs it. */
+@media (max-width: 560px) {
+
+  .dialog--space,
+  .dialog--confirm {
+    height: clamp(240px, 30dvh, 60dvh);
+  }
+
+  /* The field hint already says what a space is; the header keeps just the title */
+  .dialog--space .dialog-header p {
+    display: none;
+  }
+
+  .dialog--space .dialog-body,
+  .dialog--confirm .dialog-body {
+    padding-block: var(--space-3);
+  }
+
+  /* The sheet title already names the field; the label stays for screen readers */
+  .dialog--space .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .dialog--space .field-hint {
+    margin-top: 6px;
+    font-size: var(--text-xs);
+  }
+
+  .dialog--confirm .dialog-header p {
+    font-size: var(--text-xs);
+  }
+
+  /* Facts side by side (label over value) instead of two stacked rows */
+  .confirm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .confirm-facts>div {
+    display: grid;
+    gap: 0;
+    padding: 6px var(--space-3);
+  }
+
+  .confirm-facts>div+div {
+    border-top: 0;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .confirm-facts dd {
+    text-align: left;
+  }
+}

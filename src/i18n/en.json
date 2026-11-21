@@ -1,0 +1,318 @@
+{
+  "app": {
+    "title": "SeekNote · Your private local knowledge base",
+    "description": "SeekNote is a local knowledge base: add your own documents and find what you need in plain language.",
+    "brand": "SeekNote",
+    "tagline": "Private, on-device notes",
+    "home": "SeekNote home"
+  },
+  "locale": {
+    "label": "Interface language"
+  },
+  "intake": {
+    "title": "Add & process",
+    "stateDone": "Done",
+    "stateCurrent": "Current step",
+    "queueEmpty": "Added documents queue up here",
+    "startCount": "Process {count}",
+    "steps": {
+      "add": {
+        "title": "Add documents",
+        "short": "Add"
+      },
+      "process": {
+        "title": "Process locally",
+        "short": "Process"
+      },
+      "index": {
+        "title": "Index & search",
+        "short": "Index"
+      }
+    },
+    "pagerLabel": "Processing steps",
+    "modelFirst": "Downloads {precision} · {size} first",
+    "modelLoading": "Downloading model {percent}%"
+  },
+  "workspace": {
+    "navigation": "Sidebar",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "spaces": "Spaces",
+    "defaultName": "My notes",
+    "documentCount": "{count} docs",
+    "create": "New space",
+    "name": "Space name",
+    "namePlaceholder": "e.g. Project files",
+    "createAction": "Create space",
+    "privacy": "On-device",
+    "heroTitle": "Ask anything about your notes",
+    "heroDescription": "Describe what you need in a sentence. The most relevant passages come first, matched by meaning and keywords.",
+    "nameHint": "Documents and searches stay separate between spaces.",
+    "nameErrors": {
+      "empty": "Enter a space name.",
+      "duplicate": "A space with this name already exists.",
+      "tooLong": "Use at most {max} characters."
+    },
+    "created": "Created and switched to “{name}”"
+  },
+  "greeting": {
+    "night": "Working late",
+    "morning": "Good morning",
+    "noon": "Good afternoon",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "emptyValue": "—"
+  },
+  "search": {
+    "label": "Search your knowledge base",
+    "placeholder": "Ask a question or type keywords…",
+    "placeholderShort": "Ask or type keywords…",
+    "action": "Search",
+    "recentLabel": "Recent",
+    "suggestedLabel": "From your notes",
+    "hintKey": "to search"
+  },
+  "results": {
+    "regionLabel": "Results and library",
+    "tabsLabel": "Browse",
+    "tab": "Results",
+    "emptyTitle": "Start with a question",
+    "emptyText": "Results are ranked by relevance and show which document and passage they come from.",
+    "pendingTitle": "About “{query}”",
+    "tipMeaningTitle": "By meaning",
+    "tipMeaningText": "Different wording still finds it.",
+    "tipKeywordTitle": "By keyword",
+    "tipKeywordText": "Names, terms and IDs match exactly.",
+    "tipSourceTitle": "With sources",
+    "tipSourceText": "Every result quotes the original text.",
+    "noDocsText": "Nothing is searchable yet. Add and process documents above; results are then ranked by relevance.",
+    "noDocsQuery": "This space has nothing searchable yet. Add and process documents above, then ask again."
+  },
+  "documents": {
+    "tab": "Library",
+    "emptyTitle": "No documents yet",
+    "emptyDescription": "Once documents are added and processed, they appear here, ready to search.",
+    "add": "Add documents"
+  },
+  "import": {
+    "paste": "Paste text",
+    "dropTitle": "Drop files here",
+    "dropHint": "or anywhere on the page",
+    "choose": "Choose files",
+    "chooseLabel": "Choose TXT or Markdown files",
+    "pasteLabel": "Text to add",
+    "pastePlaceholder": "Paste notes, meeting minutes or an article…",
+    "charCount": "{count} characters",
+    "addToQueue": "Add to queue",
+    "pasteEmpty": "Paste some text first.",
+    "pasteFilename": "pasted-note-{number}.txt",
+    "unsupported": "Skipped {count} unsupported file(s). Choose TXT or Markdown documents.",
+    "privacy": "Processed in your browser, never uploaded",
+    "formatsLabel": "Supported formats",
+    "overlayTitle": "Drop to add",
+    "overlayHint": "TXT and Markdown documents"
+  },
+  "progress": {
+    "description": "{count} document(s) added, waiting to be processed.",
+    "clear": "Clear",
+    "filesLabel": "Queued documents",
+    "fileDetails": "{size} · waiting",
+    "removeFile": "Remove {name}",
+    "stagesLabel": "Processing stages",
+    "stages": {
+      "read": "Split",
+      "embed": "Understand",
+      "write": "Store",
+      "refresh": "Index"
+    },
+    "overall": "Overall",
+    "notStarted": "Not started",
+    "barLabel": "Chunk processing progress",
+    "barValue": "Not started, 0 chunks processed",
+    "identified": "Chunks",
+    "unidentified": "Pending",
+    "processed": "Processed",
+    "saved": "Stored",
+    "entryCount": "{count}",
+    "start": "Process"
+  },
+  "engine": {
+    "open": "Open local engine details",
+    "title": "Local engine",
+    "close": "Close engine details",
+    "model": "Model",
+    "backend": "Backend",
+    "database": "Database",
+    "backendNote": "WebGPU is preferred; unsupported devices fall back to WASM automatically. Add ?backend=wasm to the URL to test the fallback.",
+    "quality": "Recall@5",
+    "sizeNote": "Sizes are ONNX weight files, tokenizer excluded.",
+    "tabs": {
+      "overview": "Overview",
+      "models": "Models"
+    },
+    "databaseValue": "seekdb · local",
+    "statusTitle": "Status"
+  },
+  "backend": {
+    "checking": "Checking device…",
+    "checkingShort": "Checking",
+    "webgpu": "GPU accelerated · WebGPU",
+    "webgpuShort": "WebGPU",
+    "wasm": "Compatibility · WASM",
+    "wasmShort": "WASM",
+    "bannerTitle": "Switched to compatibility mode (WASM)",
+    "reasons": {
+      "unsupported": "This browser doesn't support WebGPU. Processing is slower, but everything still works.",
+      "noAdapter": "No usable GPU was found. Processing is slower, but everything still works.",
+      "forced": "Compatibility mode forced with ?backend=wasm to test the fallback path."
+    },
+    "dismiss": "Dismiss"
+  },
+  "appearance": {
+    "open": "Appearance",
+    "toggle": "Toggle light / dark",
+    "title": "Appearance",
+    "close": "Close appearance",
+    "mode": "Mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "accent": "Accent",
+    "accents": {
+      "sage": "Sage",
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose"
+    },
+    "motion": "Motion",
+    "motionSystem": "System",
+    "motionFull": "Full",
+    "motionReduce": "Reduced",
+    "reset": "Reset",
+    "done": "Done"
+  },
+  "units": {
+    "bytes": "B",
+    "kilobytes": "KB",
+    "megabytes": "MB",
+    "gigabytes": "GB"
+  },
+  "spaces": {
+    "docs": "{count} docs",
+    "queued": "{count} queued",
+    "actions": "More actions for “{name}”",
+    "rename": "Rename",
+    "delete": "Delete",
+    "lastSpace": "At least one space has to remain",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteDescription": "Its documents, vector index and search history are removed from this device. This can't be undone.",
+    "collection": "seekdb collection",
+    "contents": "Contents",
+    "contentsValue": "{docs} docs · {queued} queued",
+    "deleteAction": "Delete space",
+    "deleted": "Deleted “{name}”",
+    "renameTitle": "Rename space",
+    "renameAction": "Save",
+    "renamed": "Renamed to “{name}”"
+  },
+  "model": {
+    "cachedShort": "Cached",
+    "notCached": "Not cached",
+    "cacheTitle": "Local cache",
+    "percent": "{percent}%",
+    "remove": "Remove {precision} from cache",
+    "persist": "Pin",
+    "cancelLabel": "Cancel the {precision} download",
+    "downloadLabel": "Download the {precision} model ({size})",
+    "auto": "Auto",
+    "autoTag": "Auto",
+    "autoPending": "Set once the backend is detected",
+    "recommended": "Recommended",
+    "chooseTitle": "Weights to run",
+    "errorDetail": "{precision} download failed: {message}",
+    "failedShort": "Failed",
+    "autoSub": "Now {precision}",
+    "sizeBaseline": "{size} · baseline",
+    "sizeRatio": "{size} · {ratio}× smaller",
+    "storagePin": "Pinned storage",
+    "pinned": "Pinned",
+    "notPinned": "Not pinned",
+    "retryLabel": "Retry the {precision} download ({size})",
+    "downloadingPercent": "{precision} model {percent}% downloaded",
+    "cachedLabel": "{precision} model cached",
+    "quota": "of {quota} available",
+    "removeShort": "Remove",
+    "cacheEmpty": "No models cached yet",
+    "getShort": "Get",
+    "retryShort": "Retry"
+  },
+  "perf": {
+    "seconds": "{value} s",
+    "ms": "{value} ms",
+    "stages": {
+      "model": {
+        "download": "Model download",
+        "read": "Cache read",
+        "load": "Model init"
+      },
+      "doc": {
+        "embed": "Doc embedding"
+      },
+      "index": {
+        "write": "Data write"
+      },
+      "query": {
+        "embed": "Query embedding",
+        "total": "Query total"
+      },
+      "db": {
+        "search": "Hybrid search"
+      }
+    },
+    "notes": {
+      "model": {
+        "download": "Time and bytes to fetch weights and tokenizer",
+        "read": "Time to read the model files from the local cache",
+        "load": "Time to create the inference session"
+      },
+      "doc": {
+        "embed": "Time to chunk and embed, plus the chunk count"
+      },
+      "index": {
+        "write": "Time to write to seekdb until the index refresh completes"
+      },
+      "query": {
+        "embed": "Time to embed one question",
+        "total": "Time from submitting a question to results ready"
+      },
+      "db": {
+        "search": "Time for one seekdb hybrid search"
+      }
+    },
+    "logTitle": "Timing log",
+    "clear": "Clear",
+    "items": "{count} chunks",
+    "empty": "No entries yet. Every model download, processing run and search is saved here as one entry.",
+    "count": "{count} entries",
+    "recentOf": "Latest {shown} of {total}",
+    "showAll": "Show all {count}",
+    "showRecent": "Show latest {count}",
+    "guide": "What each stage measures",
+    "guideContext": "Every entry also records the backend and model precision.",
+    "export": "Export CSV"
+  },
+  "runtime": {
+    "title": "Runtime",
+    "backend": "Backend",
+    "model": "Weights",
+    "vector": "Vectors",
+    "dimensions": "{count}-dim",
+    "database": "Storage"
+  }
+}

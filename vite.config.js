@@ -1,0 +1,36 @@
+import react from '@vitejs/plugin-react';
+import { createReadStream, statSync } from 'node:fs';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const MODEL_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), 'model');
+const TYPES = { '.json': 'application/json', '.onnx': 'application/octet-stream', '.model': 'application/octet-stream' };
+
+// Serves ./model at /models/ for dev and preview without copying ~800 MB into dist.
+// The browser downloads once into Cache Storage; Content-Length enables real progress.
+function serveModels() {
+  const handler = (req, res, next) => {
+    if (!req.url?.startsWith('/models/') || !['GET', 'HEAD'].includes(req.method)) return next();
+    const relative = decodeURIComponent(req.url.slice('/models/'.length).split('?')[0]);
+    const file = normalize(join(MODEL_ROOT, relative));
+    if (!file.startsWith(MODEL_ROOT + sep)) { res.statusCode = 403; return res.end(); }
+    let stats;
+    try { stats = statSync(file); } catch { stats = null; }
+    if (!stats?.isFile()) { res.statusCode = 404; return res.end(); }
+    res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
+    res.setHeader('Content-Length', String(stats.size));
+    res.setHeader('Cache-Control', 'no-cache');
+    if (req.method === 'HEAD') return res.end();
+    createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  };
+  return {
+    name: 'seeknote-serve-models',
+    configureServer(server) { server.middlewares.use(handler); },
+    configurePreviewServer(server) { server.middlewares.use(handler); },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), serveModels()],
+});

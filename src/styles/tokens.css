@@ -1,0 +1,207 @@
+/* Design tokens — Apple HIG (hairlines, large titles, segmented controls, sheets)
+   blended with Material 3 (tonal containers, pill buttons, emphasized easing).
+   No blur anywhere: every surface is solid so compositing stays cheap.
+   Theme / accent / motion are resolved by features/appearance and written to <html>. */
+:root {
+  /* Shape */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Motion — animations only touch transform / opacity (compositor-friendly) */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  /* M3 standard */
+  --ease-decelerate: cubic-bezier(.05, .7, .1, 1);
+  /* M3 emphasized decelerate — entering */
+  --ease-accelerate: cubic-bezier(.3, 0, .8, .15);
+  /* M3 emphasized accelerate — exiting */
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  /* iOS sheet / drawer */
+  --ease-spring: cubic-bezier(.34, 1.3, .64, 1);
+  /* replaced by a linear() spring below */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 480ms;
+  --dur-5: 640ms;
+  --ease: var(--dur-2) var(--ease-standard);
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Google Sans Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Google Sans", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  /* Type scale: body 14px, headings never above 20px */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --font-small: var(--text-sm);
+  --font-body: var(--text-md);
+
+  /* Spacing scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Layout */
+  --sidebar-width: 296px;
+  --canvas-max: 1040px;
+  --sheet-width: 440px;
+  --topbar-height: 64px;
+  --gutter: 32px;
+
+  /* Light palette */
+  color-scheme: light;
+  --bg: #f6f5f1;
+  --sidebar-bg: #efeee8;
+  --surface: #ffffff;
+  --surface-2: #fafaf7;
+  --soft: #f1efe9;
+  --soft-strong: #e6e3da;
+  --text: #1f1e1b;
+  --muted: #6c685f;
+  --subtle: #a19c90;
+  --border: #e7e4db;
+  --border-strong: #d6d2c5;
+  --hairline: rgb(31 30 27 / .08);
+  --overlay: rgb(36 34 28 / .4);
+  --on-accent: #ffffff;
+  --success: #2f8a55;
+  --warning-bg: #fbf5e7;
+  --warning-border: #efdfba;
+  --warning-text: #84651f;
+  --danger: #b3412f;
+  --scroll-thumb: rgb(31 30 27 / .2);
+  --scroll-thumb-hover: rgb(31 30 27 / .36);
+  --elev-1: 0 1px 2px rgb(30 28 22 / .05), 0 1px 3px 1px rgb(30 28 22 / .03);
+  --elev-2: 0 1px 2px rgb(30 28 22 / .04), 0 8px 22px -10px rgb(30 28 22 / .12);
+  --elev-3: 0 4px 10px -2px rgb(30 28 22 / .06), 0 18px 40px -12px rgb(30 28 22 / .16);
+  --elev-4: 0 32px 80px -20px rgb(30 28 22 / .32), 0 0 0 1px rgb(30 28 22 / .04);
+
+  /* Accent swatches (≥ 4.5:1 with white text) */
+  --sage: #5f7a4b;
+  --ocean: #2f6ea6;
+  --violet: #6a55bd;
+  --amber: #a3661c;
+  --rose: #b2475f;
+  --accent: var(--sage);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211;
+  --sidebar-bg: #181816;
+  --surface: #1c1c1a;
+  --surface-2: #21201e;
+  --soft: #292825;
+  --soft-strong: #34322e;
+  --text: #eeede8;
+  --muted: #a8a498;
+  --subtle: #78746b;
+  --border: #2d2c28;
+  --border-strong: #3d3b35;
+  --hairline: rgb(255 255 255 / .07);
+  --overlay: rgb(0 0 0 / .6);
+  --on-accent: #121211;
+  --success: #6cc08a;
+  --warning-bg: #2a2417;
+  --warning-border: #4a3d22;
+  --warning-text: #e3c07a;
+  --danger: #f08a78;
+  --scroll-thumb: rgb(255 255 255 / .18);
+  --scroll-thumb-hover: rgb(255 255 255 / .34);
+  --elev-1: 0 1px 2px rgb(0 0 0 / .4);
+  --elev-2: 0 1px 2px rgb(0 0 0 / .35), 0 10px 26px -12px rgb(0 0 0 / .6);
+  --elev-3: 0 4px 12px -2px rgb(0 0 0 / .4), 0 20px 44px -12px rgb(0 0 0 / .65);
+  --elev-4: 0 32px 80px -16px rgb(0 0 0 / .75), 0 0 0 1px rgb(255 255 255 / .05);
+
+  --sage: #9db886;
+  --ocean: #74aee0;
+  --violet: #a796ee;
+  --amber: #e2a75c;
+  --rose: #e78ea4;
+}
+
+:root[data-accent="sage"] {
+  --accent: var(--sage);
+}
+
+:root[data-accent="ocean"] {
+  --accent: var(--ocean);
+}
+
+:root[data-accent="violet"] {
+  --accent: var(--violet);
+}
+
+:root[data-accent="amber"] {
+  --accent: var(--amber);
+}
+
+:root[data-accent="rose"] {
+  --accent: var(--rose);
+}
+
+/* Tonal roles derived from the accent (M3 primary / primary-container) */
+:root {
+  --accent-strong: color-mix(in oklab, var(--accent) 80%, var(--text));
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  --accent-softer: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) 38%, var(--border));
+  --accent-ring: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+
+/* Real spring curve where linear() easing is available (Chrome/Edge 113+) */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.5%, 1);
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --sidebar-width: 320px;
+    --canvas-max: 1160px;
+    --gutter: 40px;
+  }
+}
+
+@media (max-width: 959px) {
+  :root {
+    --gutter: 16px;
+    --topbar-height: 60px;
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --gutter: 12px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: #bdb8aa;
+    --border-strong: #8f8a7d;
+    --muted: #4f4b43;
+    --hairline: rgb(0 0 0 / .25);
+  }
+
+  :root[data-theme="dark"] {
+    --border: #55524a;
+    --border-strong: #77736a;
+    --muted: #c9c5b9;
+    --hairline: rgb(255 255 255 / .25);
+  }
+}
