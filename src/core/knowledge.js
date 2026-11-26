@@ -28,34 +28,41 @@ export class KnowledgeStore {
   }
 }
 
-export async function indexFile({ file, spaceId, registry, embedder, store, onStage = () => {}, measure = () => {} }) {
+export async function indexFile({ file, spaceId, registry, embedder, store, onStage = () => {}, onProgress = () => {}, measure = () => {} }) {
   if (file.size > 2 * 1024 * 1024) throw new KnowledgeError('file_too_large', file.name);
   onStage('read');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const sections = await registry.extract({ fileName: file.name, bytes });
   onStage('embed');
-  const started = performance.now();
   const engine = await embedder();
+  const started = performance.now();
   // Same file content and name replace the same document; retries cannot duplicate it.
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   const documentId = file.name + ':' + Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
-  const chunks = [];
+  const pending = [];
   for (const section of sections) {
     const prefix = 'passage: ' + (section.sectionPath.length ? section.sectionPath.join(' > ').slice(0, 120) + '\n' : '');
     for (const part of chunkText(section.text, { maxChars: 800, countTokens: (s) => engine.countTokens(prefix + s) })) {
       if (!part.text.trim()) continue;
-      const embedding = normalizeVector(await engine.encode(prefix + part.text));
-      chunks.push({ spaceId, documentId, chunkId: `${documentId}:${chunks.length}`, fileName: file.name,
-        sectionPath: [...section.sectionPath], text: part.text, start: part.start, end: part.end, embedding });
+      pending.push({ prefix, sectionPath: [...section.sectionPath], ...part });
     }
   }
-  if (!chunks.length) throw new KnowledgeError('empty_document', file.name);
+  if (!pending.length) throw new KnowledgeError('empty_document', file.name);
+  const chunks = [];
+  onProgress({ chunks: pending.length, processed: 0, saved: 0 });
+  for (const part of pending) {
+    const embedding = normalizeVector(await engine.encode(part.prefix + part.text));
+    chunks.push({ spaceId, documentId, chunkId: `${documentId}:${chunks.length}`, fileName: file.name,
+      sectionPath: part.sectionPath, text: part.text, start: part.start, end: part.end, embedding });
+    onProgress({ chunks: pending.length, processed: chunks.length, saved: 0 });
+  }
   measure('doc.embed', performance.now() - started, chunks.length);
   onStage('write');
   const writeStart = performance.now();
   const document = { id: documentId, spaceId, fileName: file.name, addedAt: Date.now(), chunks,
     candidates: extractCandidates(sections.map((s) => s.sectionPath.join(' ') + '\n' + s.text).join('\n'), file.name) };
   store.commit(spaceId, document);
+  onProgress({ chunks: chunks.length, processed: chunks.length, saved: chunks.length });
   measure('index.write', performance.now() - writeStart, chunks.length);
   onStage('refresh');
   return document;

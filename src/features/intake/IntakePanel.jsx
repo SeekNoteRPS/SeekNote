@@ -65,7 +65,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
   const count = queue.entries.length;
   const status = knowledge.stages[spaceId];
   const stageIndex = STAGES.indexOf(status?.stage);
-  const percent = status?.stage === 'done' ? 100 : stageIndex < 0 ? 0 : (stageIndex + 1) * 25;
+  const percent = status?.chunks ? Math.round((status.processed ?? 0) / status.chunks * 100) : 0;
   const previousCount = useRef(count);
 
   // Carousel mode is purely CSS (container query); the pager is only displayed in that mode.
@@ -153,7 +153,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
       </header>
 
       <div className="connector-controls">
-        <label><input type="checkbox" checked={knowledge.markdown} disabled={knowledge.busy || knowledge.loading} onChange={(e) => knowledge.toggleMarkdown(e.target.checked)} />{t('kb.markdown')}</label>
+        <label><input type="checkbox" checked={knowledge.markdown} disabled={knowledge.busy || knowledge.loading || !knowledge.markdownAvailable} onChange={(e) => knowledge.toggleMarkdown(e.target.checked)} />{t('kb.markdown')}</label>
         <span>{t('kb.memoryNote')}</span>
         {knowledge.failures.map((failure) => <span role="alert" key={failure.id}>{t('kb.extensionError', { name: failure.id })}</span>)}
       </div>
@@ -251,8 +251,8 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
           </div>
           <dl className="pipeline-stats">
             <div><dt>{t('progress.identified')}</dt><dd className="stat-pending">{status?.chunks ?? t('progress.unidentified')}</dd></div>
-            <div><dt>{t('progress.processed')}</dt><dd>{t('progress.entryCount', { count: status?.chunks ?? 0 })}</dd></div>
-            <div><dt>{t('progress.saved')}</dt><dd>{t('progress.entryCount', { count: status?.chunks ?? 0 })}</dd></div>
+            <div><dt>{t('progress.processed')}</dt><dd>{t('progress.entryCount', { count: status?.processed ?? 0 })}</dd></div>
+            <div><dt>{t('progress.saved')}</dt><dd>{t('progress.entryCount', { count: status?.saved ?? 0 })}</dd></div>
           </dl>
         </li>
       </ol>

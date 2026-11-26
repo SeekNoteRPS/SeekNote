@@ -121,7 +121,7 @@
     "description": "{count} document(s) added, waiting to be processed.",
     "clear": "Clear",
     "filesLabel": "Queued documents",
-    "fileDetails": "{size} · waiting",
+    "fileDetails": "{size}",
     "removeFile": "Remove {name}",
     "stagesLabel": "Processing stages",
     "stages": {
@@ -130,7 +130,7 @@
       "write": "Store",
       "refresh": "Index"
     },
-    "overall": "Overall",
+    "overall": "Current file embedding",
     "notStarted": "Not started",
     "barLabel": "Chunk processing progress",
     "barValue": "Not started, 0 chunks processed",
