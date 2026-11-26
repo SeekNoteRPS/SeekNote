@@ -103,9 +103,9 @@ function Workspace() {
     if (!space || !spaces.remove(space.id).ok) return;
     queue.dropSpace(space.id);
     knowledge.dropSpace(space.id);
-    searchVersion.current += 1;
     setHistoryBySpace(({ [space.id]: _removed, ...rest }) => rest);
     if (space.id === spaces.active) {
+      searchVersion.current += 1;
       setQuery(null);
       setView('results');
     }

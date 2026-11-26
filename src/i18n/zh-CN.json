@@ -121,7 +121,7 @@
     "description": "已添加 {count} 份文档，等待处理。",
     "clear": "清空",
     "filesLabel": "待处理文档",
-    "fileDetails": "{size} · 等待处理",
+    "fileDetails": "{size}",
     "removeFile": "移除 {name}",
     "stagesLabel": "文档处理阶段",
     "stages": {
@@ -130,7 +130,7 @@
       "write": "存入知识库",
       "refresh": "更新索引"
     },
-    "overall": "整体进度",
+    "overall": "当前文件向量化",
     "notStarted": "待开始",
     "barLabel": "知识片段处理进度",
     "barValue": "待开始，已处理 0 个知识片段",

@@ -113,3 +113,21 @@ test('empty index skips inference; invalid query and oversized file fail', async
   await assert.rejects(queryKnowledge({ text: 'a'.repeat(1001), spaceId: 'A', store, embedder }), { code: 'query_too_long' });
   await assert.rejects(indexFile({ file: file('big.txt', 'x'.repeat(2097153)), spaceId: 'A', store, registry: registered(), embedder }), { code: 'file_too_large' });
 });
+
+test('progress reports actual chunks and saves none until the entire document succeeds', async () => {
+  const store = new KnowledgeStore();
+  const progress = [];
+  await indexFile({ file: file('progress.txt', 'a'.repeat(1100)), spaceId: 'A', registry: registered(), store,
+    embedder: fake, onProgress: (event) => {
+      progress.push(event);
+      if (event.saved === 0) assert.equal(store.documents('A').length, 0);
+    } });
+  assert.ok(progress[0].chunks > 1);
+  assert.equal(progress[0].processed, 0);
+  const completed = progress.at(-1);
+  assert.equal(completed.processed, completed.chunks);
+  assert.equal(completed.saved, completed.chunks);
+  assert.equal(store.documents('A').length, 1);
+  assert.deepEqual(progress.filter((event) => !event.saved).map((event) => event.processed),
+    Array.from({ length: completed.chunks + 1 }, (_, index) => index));
+});
