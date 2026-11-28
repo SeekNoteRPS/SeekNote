@@ -3,7 +3,6 @@ import { IconSprite } from './components/Icon.jsx';
 import { ToastProvider, useToast } from './components/Toast.jsx';
 import { AppearanceDialog } from './features/appearance/AppearanceDialog.jsx';
 import { AppearanceProvider } from './features/appearance/AppearanceProvider.jsx';
-import { BackendBanner } from './features/engine/BackendBanner.jsx';
 import { EngineDialog } from './features/engine/EngineDialog.jsx';
 import { DropOverlay } from './features/intake/DropOverlay.jsx';
 import { IntakePanel } from './features/intake/IntakePanel.jsx';
@@ -29,10 +28,11 @@ function Workspace() {
   // Subscribing here re-renders the whole tree on a language switch without losing state.
   useLocale();
   const spaces = useSpaces(t('workspace.defaultName'));
-  const knowledge = useKnowledge();
+  const modelSelection = useModel();
+  const knowledge = useKnowledge(modelSelection.precision);
+  const model = { ...modelSelection, selectionLocked: knowledge.busy || Boolean(modelSelection.job) };
   const queue = useFileQueue(spaces.active, knowledge.registry.extensions());
   const probe = useBackendProbe(knowledge.initialized);
-  const model = useModel(probe.backend);
   const notify = useToast();
   const [dialog, setDialog] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -53,11 +53,16 @@ function Workspace() {
     searchVersion.current += 1;
     setQuery(null);
     setView('results');
-  }, [spaces.active]);
-  const history = historyBySpace[spaces.active] ?? [];
+  }, [spaces.active, model.precision]);
+  const historyKey = model.precision + ':' + spaces.active;
+  const history = historyBySpace[historyKey] ?? [];
 
   // Files dropped anywhere on the page land in the intake queue, which scrolls into view.
   const { dragging, overZone } = useWindowFileDrop((files) => {
+    if (knowledge.loading) {
+      notify(t('import.formatsLoading'));
+      return;
+    }
     const { added, skipped } = queue.add(files);
     if (skipped) notify(t('import.unsupported', { count: skipped }));
     if (added) intakeRef.current?.reveal();
@@ -69,7 +74,7 @@ function Workspace() {
     return { id: space.id, name, initial: [...name][0].toLocaleUpperCase(), count: knowledge.store.documents(space.id).length, queued: queue.countOf(space.id), collection: spaces.collectionOf(space) };
   });
 
-  const suggestions = useMemo(() => pickSuggestions({ documents: knowledge.store.documents(spaces.active), history }), [history, knowledge.revision, spaces.active]);
+  const suggestions = useMemo(() => pickSuggestions({ documents: knowledge.store.documents(spaces.active), history }), [history, knowledge.revision, spaces.active, model.precision]);
 
   async function search(text) {
     const version = ++searchVersion.current;
@@ -77,8 +82,8 @@ function Workspace() {
     setView('results');
     setQuery({ text, id: version, state: 'loading', results: [] });
     setHistoryBySpace((previous) => {
-      const list = previous[spaces.active] ?? [];
-      return { ...previous, [spaces.active]: [text, ...list.filter((item) => item !== text)].slice(0, HISTORY_LIMIT) };
+      const list = previous[historyKey] ?? [];
+      return { ...previous, [historyKey]: [text, ...list.filter((item) => item !== text)].slice(0, HISTORY_LIMIT) };
     });
     try {
       const results = await knowledge.search(text, spaceId);
@@ -103,7 +108,7 @@ function Workspace() {
     if (!space || !spaces.remove(space.id).ok) return;
     queue.dropSpace(space.id);
     knowledge.dropSpace(space.id);
-    setHistoryBySpace(({ [space.id]: _removed, ...rest }) => rest);
+    setHistoryBySpace((old) => Object.fromEntries(Object.entries(old).filter(([key]) => !key.endsWith(':' + space.id))));
     if (space.id === spaces.active) {
       searchVersion.current += 1;
       setQuery(null);
@@ -126,10 +131,9 @@ function Workspace() {
       >
         {/* Keyed by space: switching re-scopes and re-enters the whole canvas, so the change is visible. */}
         <main className="canvas" key={spaces.active}>
-          <BackendBanner probe={probe} />
           <SearchHero probe={probe} suggestions={suggestions} onOpenEngine={() => setDialog('engine')} onSearch={search} />
           <IntakePanel ref={intakeRef} queue={queue} documentCount={documentCount} dropZoneRef={dropZoneRef} overZone={overZone} model={model} knowledge={knowledge} spaceId={spaces.active} />
-          <BrowseView view={view} onViewChange={setView} query={query} documentCount={documentCount} documents={documents} onAddDocuments={focusIntake} onRemoveDocument={(id) => { knowledge.removeDocument(spaces.active, id); searchVersion.current += 1; setQuery(null); }} />
+          <BrowseView key={model.precision} view={view} onViewChange={setView} query={query} documentCount={documentCount} documents={documents} onAddDocuments={focusIntake} onRemoveDocument={(id) => { knowledge.removeDocument(spaces.active, id); searchVersion.current += 1; setQuery(null); }} />
         </main>
       </AppShell>
       {dragging && !overZone && <DropOverlay />}

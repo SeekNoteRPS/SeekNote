@@ -1,4 +1,5 @@
 import { decodeText, KnowledgeError, validateConnector, validateSections } from './contracts.js';
+import { documentConnectors } from './documentConnectors.js';
 
 export const txtConnector = {
   id: 'text', apiVersion: 1, extensions: ['.txt'],
@@ -6,7 +7,7 @@ export const txtConnector = {
 };
 
 export class ConnectorRegistry {
-  constructor() { this.connectors = new Map(); this.register(txtConnector); }
+  constructor() { this.connectors = new Map(); this.register(txtConnector); documentConnectors.forEach((connector) => this.register(connector)); }
   register(connector) {
     validateConnector(connector);
     if (this.connectors.has(connector.id) || this.list().some((c) => c.extensions.some((ext) => connector.extensions.includes(ext)))) {
@@ -23,7 +24,7 @@ export class ConnectorRegistry {
     try { return validateSections(await connector.extract({ fileName, bytes })); }
     catch (error) {
       if (error instanceof KnowledgeError) throw error;
-      const code = ['empty_document', 'parse_failed'].includes(error.code) ? error.code : 'parse_failed';
+      const code = ['empty_document', 'parse_failed', 'encrypted_document', 'ocr_required', 'file_too_large', 'doc_service_unavailable'].includes(error.code) ? error.code : 'parse_failed';
       throw new KnowledgeError(code, String(error.message ?? error), { cause: error });
     }
   }

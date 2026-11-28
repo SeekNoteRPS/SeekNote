@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { modelConfig } from '../config/model.js';
 import { cacheStatus, downloadModel, readFromCache, removeModel, requestPersistence, storageInfo } from '../lib/modelCache.js';
 import { record } from '../lib/perfLog.js';
+import { observeModelDownload } from '../lib/modelEvents.js';
 
 const PRECISIONS = modelConfig.weights.map((weight) => weight.precision);
 const CHOICE_KEY = 'seeknote:model-choice';
@@ -20,8 +21,9 @@ function loadChoice() {
 //   `weight` is the one that will actually be loaded.
 // - cache status per precision, the running download, and storage persistence.
 // Download and cache-read timings go to the performance log.
-export function useModel(backend) {
-  const recommended = modelConfig.precisionByBackend[backend] ?? null;
+export function useModel() {
+  const backend = 'wasm';
+  const recommended = modelConfig.precisionByBackend[backend];
   const [choice, setChoiceState] = useState(loadChoice);
   const precision = choice === 'auto' ? recommended : choice;
   const weight = modelConfig.weights.find((item) => item.precision === precision) ?? null;
@@ -30,6 +32,7 @@ export function useModel(backend) {
   const [error, setError] = useState(null); // { precision, message }
   const [storage, setStorage] = useState({ persisted: false, canPersist: false, usage: 0, quota: 0 });
   const controller = useRef(null);
+  useEffect(() => observeModelDownload(setJob), []);
 
   const refresh = useCallback(async () => {
     const entries = await Promise.all(PRECISIONS.map(async (item) => [item, (await cacheStatus(item)).complete]));

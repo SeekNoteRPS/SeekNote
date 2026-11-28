@@ -3,6 +3,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { docMiddleware } from './scripts/doc-service.mjs';
 
 const MODEL_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), 'model');
 const PUBLIC_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), 'public');
@@ -37,5 +38,5 @@ function serveModels() {
 }
 
 export default defineConfig({
-  plugins: [react(), serveModels()],
+  plugins: [react(), serveModels(), { name: 'local-doc-parser', configureServer(server) { server.middlewares.use(docMiddleware); }, configurePreviewServer(server) { server.middlewares.use(docMiddleware); } }],
 });

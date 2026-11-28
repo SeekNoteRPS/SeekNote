@@ -29,12 +29,15 @@ export class KnowledgeStore {
 }
 
 export async function indexFile({ file, spaceId, registry, embedder, store, onStage = () => {}, onProgress = () => {}, measure = () => {} }) {
-  if (file.size > 2 * 1024 * 1024) throw new KnowledgeError('file_too_large', file.name);
+  const maxBytes = /\.(pdf|docx?|pptx|xlsx)$/i.test(file.name) ? 20 * 1024 ** 2 : 2 * 1024 ** 2;
+  if (file.size > maxBytes) throw new KnowledgeError('file_too_large', file.name);
   onStage('read');
   const bytes = new Uint8Array(await file.arrayBuffer());
+  onStage('parse');
   const sections = await registry.extract({ fileName: file.name, bytes });
-  onStage('embed');
+  onStage('model');
   const engine = await embedder();
+  onStage('embed');
   const started = performance.now();
   // Same file content and name replace the same document; retries cannot duplicate it.
   const hash = await crypto.subtle.digest('SHA-256', bytes);
@@ -44,7 +47,7 @@ export async function indexFile({ file, spaceId, registry, embedder, store, onSt
     const prefix = 'passage: ' + (section.sectionPath.length ? section.sectionPath.join(' > ').slice(0, 120) + '\n' : '');
     for (const part of chunkText(section.text, { maxChars: 800, countTokens: (s) => engine.countTokens(prefix + s) })) {
       if (!part.text.trim()) continue;
-      pending.push({ prefix, sectionPath: [...section.sectionPath], ...part });
+      pending.push({ prefix, sectionPath: [...section.sectionPath], source: section.source ? { ...section.source } : undefined, ...part });
     }
   }
   if (!pending.length) throw new KnowledgeError('empty_document', file.name);
@@ -53,13 +56,16 @@ export async function indexFile({ file, spaceId, registry, embedder, store, onSt
   for (const part of pending) {
     const embedding = normalizeVector(await engine.encode(part.prefix + part.text));
     chunks.push({ spaceId, documentId, chunkId: `${documentId}:${chunks.length}`, fileName: file.name,
-      sectionPath: part.sectionPath, text: part.text, start: part.start, end: part.end, embedding });
+      sectionPath: part.sectionPath, source: part.source, text: part.text, start: part.start, end: part.end, embedding });
     onProgress({ chunks: pending.length, processed: chunks.length, saved: 0 });
+    // Give the browser a paint opportunity between actual completed chunks.
+    await new Promise((resolve) => setTimeout(resolve, 0));
   }
   measure('doc.embed', performance.now() - started, chunks.length);
   onStage('write');
   const writeStart = performance.now();
   const document = { id: documentId, spaceId, fileName: file.name, addedAt: Date.now(), chunks,
+    warnings: [...new Set(sections.map((s) => s.source?.warning).filter(Boolean))],
     candidates: extractCandidates(sections.map((s) => s.sectionPath.join(' ') + '\n' + s.text).join('\n'), file.name) };
   store.commit(spaceId, document);
   onProgress({ chunks: chunks.length, processed: chunks.length, saved: chunks.length });

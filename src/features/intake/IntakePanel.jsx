@@ -7,7 +7,7 @@ import { cx, formatNumber, formatSize, prefersReducedMotion, scrollIntoViewIfNee
 import { modelState } from '../engine/modelState.js';
 import './intake.css';
 
-const STAGES = ['read', 'embed', 'write', 'refresh'];
+const STAGES = ['read', 'parse', 'model', 'embed', 'write', 'refresh'];
 const STEPS = ['add', 'process', 'index'];
 
 function StageHead({ index, step, state, aside }) {
@@ -35,7 +35,7 @@ function QueuedFile({ entry, index, onRemove, job, busy }) {
       <div className="queued-file-details">
         <strong title={file.name}>{file.name}</strong>
         <span>{t('progress.fileDetails', { size: formatSize(file.size) })}</span>
-        {job && <span role={job.state === 'error' ? 'alert' : 'status'} className={job.state === 'error' ? 'file-error' : ''}>{job.state === 'error' ? t(`kb.errors.${job.code}`) : job.state === 'done' ? t('kb.done') : t(`progress.stages.${job.stage}`)}</span>}
+        {job && <span role={job.state === 'error' ? 'alert' : 'status'} className={job.state === 'error' ? 'file-error' : ''}>{job.state === 'error' ? t(`kb.errors.${job.code}`) + (job.message ? ` (${job.message})` : '') + ' ' + t('kb.retryHint') : job.state === 'done' ? t('kb.done') : t(`progress.stages.${job.stage}`)}</span>}
       </div>
       <button className="icon-button icon-button--sm" type="button" onClick={remove} disabled={busy} aria-label={t('progress.removeFile', { name: file.name })} title={t('common.remove')}><Icon name="x" /></button>
     </li>
@@ -65,7 +65,8 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
   const count = queue.entries.length;
   const status = knowledge.stages[spaceId];
   const stageIndex = STAGES.indexOf(status?.stage);
-  const percent = status?.chunks ? Math.round((status.processed ?? 0) / status.chunks * 100) : 0;
+  const determinate = status?.stage === 'embed' && status?.chunks > 0;
+  const percent = status?.stage === 'done' ? 100 : determinate ? Math.round((status.processed ?? 0) / status.chunks * 100) : undefined;
   const previousCount = useRef(count);
 
   // Carousel mode is purely CSS (container query); the pager is only displayed in that mode.
@@ -152,10 +153,14 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
         <span className="intake-privacy"><Icon name="lock" /><span>{t('import.privacy')}</span></span>
       </header>
 
-      <div className="connector-controls">
-        <label><input type="checkbox" checked={knowledge.markdown} disabled={knowledge.busy || knowledge.loading || !knowledge.markdownAvailable} onChange={(e) => knowledge.toggleMarkdown(e.target.checked)} />{t('kb.markdown')}</label>
+      <div className="intake-notices">
         <span>{t('kb.memoryNote')}</span>
-        {knowledge.failures.map((failure) => <span role="alert" key={failure.id}>{t('kb.extensionError', { name: failure.id })}</span>)}
+        {knowledge.loading && <span role="status">{t('import.formatsLoading')}</span>}
+        {knowledge.failures.map((failure) => (
+          <span className="intake-notice-error" role="alert" key={failure.id}>
+            {failure.id === 'manifest' ? t('kb.extensionManifestError') : t('kb.extensionError', { name: failure.id })}
+          </span>
+        ))}
       </div>
       {/* Phones: the stages become a swipe carousel; this pager shows and jumps between them. */}
       <div ref={pagerRef} className="intake-pager" role="group" aria-label={t('intake.pagerLabel')}>
@@ -178,7 +183,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
         {/* 1 · Add */}
         <li className={cx('intake-stage', `is-${state.add}`)} aria-current={state.add === 'current' ? 'step' : undefined}>
           <StageHead index={1} step="add" state={state.add} />
-          <input ref={fileInputRef} type="file" accept={knowledge.registry.extensions().join(',')} multiple hidden onChange={(event) => { addFiles(event.target.files); event.target.value = ''; }} />
+          <input ref={fileInputRef} type="file" disabled={knowledge.loading} accept={knowledge.registry.extensions().join(',')} multiple hidden onChange={(event) => { addFiles(event.target.files); event.target.value = ''; }} />
           {mode === 'file' ? (
             <div ref={dropZoneRef} className={cx('intake-drop', overZone && 'is-dragover')} onClick={(event) => { if (!event.target.closest('button')) fileInputRef.current?.click(); }}>
               <span className="intake-drop-icon" aria-hidden="true"><Icon name="upload" /></span>
@@ -187,7 +192,7 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
                 <p>{t('import.dropHint')}</p>
               </div>
               <div className="intake-drop-actions">
-                <button ref={chooseRef} className="button button--secondary" type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('import.chooseLabel')}><Icon name="plus" /><span>{t('import.choose')}</span></button>
+                <button ref={chooseRef} className="button button--secondary" type="button" disabled={knowledge.loading} onClick={() => fileInputRef.current?.click()} aria-label={t('import.chooseLabel')}><Icon name="plus" /><span>{t('import.choose')}</span></button>
                 <button className="text-button" type="button" onClick={openPaste}><Icon name="paste" /><span>{t('import.paste')}</span></button>
               </div>
               <span className="format-tags" aria-label={t('import.formatsLabel')}>{knowledge.registry.extensions().map((ext) => <span key={ext}>{ext}</span>)}</span>
@@ -246,9 +251,10 @@ export function IntakePanel({ ref, queue, documentCount, dropZoneRef, overZone, 
             ))}
           </ol>
           <div className="pipeline-progress">
-            <div className="pipeline-label"><span>{t('progress.overall')}</span><span>{percent}%</span></div>
-            <progress className="progress-bar" value={percent} max={100} aria-label={t('progress.barLabel')} aria-valuetext={`${percent}%`} />
+            <div className="pipeline-label"><span>{status?.fileName ?? t('progress.overall')}</span><span>{percent !== undefined ? `${percent}%` : status?.stage === 'error' ? t('kb.retryHint') : t(`progress.stages.${status?.stage ?? 'read'}`)}</span></div>
+            <progress className="progress-bar" value={percent} max={100} aria-label={t('progress.barLabel')} aria-valuetext={percent !== undefined ? `${percent}%` : t('kb.processing')} />
           </div>
+          <p role="status">{status?.batchTotal ? t('kb.batch', { current: status.batchIndex, total: status.batchTotal }) : ''} {status?.chunks ? t('kb.encoded', { current: status.processed ?? 0, total: status.chunks }) : ''}</p>
           <dl className="pipeline-stats">
             <div><dt>{t('progress.identified')}</dt><dd className="stat-pending">{status?.chunks ?? t('progress.unidentified')}</dd></div>
             <div><dt>{t('progress.processed')}</dt><dd>{t('progress.entryCount', { count: status?.processed ?? 0 })}</dd></div>

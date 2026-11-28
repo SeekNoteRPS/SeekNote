@@ -20,8 +20,11 @@ if (typeof document !== 'undefined') {
 const markToggle = () => { lastToggle = performance.now(); };
 
 // Native <dialog> (focus trap, Esc, top layer) driven by React state, with an exit animation.
-export function Dialog({ open, onClose, titleId, className, children }) {
+export function Dialog({ open, onClose, onAfterClose, titleId, className, children }) {
   const ref = useRef(null);
+  const afterClose = useRef(onAfterClose);
+  const opener = useRef(null);
+  afterClose.current = onAfterClose;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -29,15 +32,20 @@ export function Dialog({ open, onClose, titleId, className, children }) {
     if (open !== dialog.open || dialog.hasAttribute('data-closing')) markToggle();
     if (open) {
       dialog.removeAttribute('data-closing');
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) { opener.current = document.activeElement; dialog.showModal(); }
       document.documentElement.classList.add('has-modal');
       return undefined;
     }
     if (!dialog.open) return undefined;
+    let finished = false;
     const finish = () => {
+      if (finished) return;
+      finished = true;
       dialog.removeAttribute('data-closing');
       dialog.close();
       document.documentElement.classList.remove('has-modal');
+      afterClose.current?.();
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
     };
     if (prefersReducedMotion()) { finish(); return undefined; }
     dialog.setAttribute('data-closing', '');

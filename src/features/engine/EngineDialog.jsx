@@ -128,7 +128,7 @@ function ModelRow({ option, model, baseline }) {
   return (
     <div className={cx('model-row', checked && 'is-checked')}>
       <label className="model-row-main">
-        <input className="sr-only" type="radio" name="model-choice" value={option.value} checked={checked} onChange={() => model.setChoice(option.value)} />
+        <input className="sr-only" type="radio" name="model-choice" value={option.value} checked={checked} disabled={model.selectionLocked} onChange={() => model.setChoice(option.value)} />
         <span className="radio-dot" aria-hidden="true" />
         <span className="model-row-text">
           <span className="model-row-title"><strong>{option.title}</strong>{option.recommended && <span className="badge badge--accent">{t('model.recommended')}</span>}</span>

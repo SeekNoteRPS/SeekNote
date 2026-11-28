@@ -1,0 +1,9 @@
+
+> seeknote@0.1.0 test:browser
+> node ai-tests/browser.mjs
+
+[verification] actual E5 precision INT8
+[verification] actual E5 precision FP16
+[verification] actual E5 precision FP32
+Real inference checks passed
+Browser UI checks passed

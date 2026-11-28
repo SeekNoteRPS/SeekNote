@@ -20,6 +20,9 @@ export function validateSections(result) {
     throw new KnowledgeError('parse_failed', 'Invalid sections returned by Connector');
   }
   const sections = result.sections.filter((s) => s.text.trim());
+  if (sections.some((s) => s.source !== undefined && (!s.source || typeof s.source !== 'object' || Array.isArray(s.source)))) {
+    throw new KnowledgeError('parse_failed', 'Invalid source metadata');
+  }
   if (!sections.length) throw new KnowledgeError('empty_document', 'No body text');
   return sections;
 }

@@ -111,8 +111,9 @@
     "addToQueue": "加入待处理",
     "pasteEmpty": "请先粘贴需要添加的文字。",
     "pasteFilename": "粘贴笔记-{number}.txt",
-    "unsupported": "已跳过 {count} 个文件：格式未启用。",
-    "privacy": "在浏览器本地处理，不上传云端",
+    "unsupported": "已跳过 {count} 个文件。当前支持的格式见导入区。",
+    "privacy": "在本机处理，不上传云端",
+    "formatsLoading": "正在加载可用文件格式，请稍候。",
     "formatsLabel": "支持的格式",
     "overlayTitle": "松开即可添加",
     "overlayHint": "支持当前已启用的文档格式"
@@ -128,7 +129,9 @@
       "read": "读取分段",
       "embed": "理解内容",
       "write": "存入知识库",
-      "refresh": "更新索引"
+      "refresh": "更新索引",
+      "parse": "提取正文",
+      "model": "准备本机模型"
     },
     "overall": "当前文件向量化",
     "notStarted": "待开始",
@@ -148,7 +151,7 @@
     "model": "模型",
     "backend": "推理后端",
     "database": "数据库",
-    "backendNote": "课程版使用本机 INT8 / WASM 推理。模型缓存可保留；文档与索引刷新后清空。",
+    "backendNote": "使用本机 WASM 推理，自动选择 INT8。各档权重的索引独立，刷新页面后需重新导入。",
     "quality": "Recall@5",
     "sizeNote": "体积为 ONNX 权重文件，不含分词器。",
     "tabs": {
@@ -165,7 +168,7 @@
     "webgpuShort": "WebGPU",
     "wasm": "兼容模式 · WASM",
     "wasmShort": "WASM",
-    "bannerTitle": "本机 INT8 / WASM 引擎已就绪",
+    "bannerTitle": "本机 WASM 引擎已就绪",
     "reasons": {
       "unsupported": "当前浏览器不支持 WebGPU。处理会慢一些，所有功能仍可正常使用。",
       "noAdapter": "未检测到可用的 GPU。处理会慢一些，所有功能仍可正常使用。",
@@ -317,8 +320,8 @@
     "database": "存储与检索"
   },
   "kb": {
-    "markdown": "启用 Markdown 扩展",
-    "memoryNote": "文档索引仅保存在当前页面，刷新后需重新导入。",
+    "extensionManifestError": "无法加载格式清单，仍可导入 TXT。",
+    "memoryNote": "各档权重分别保存当前页面的索引，刷新后需重新导入。",
     "extensionError": "扩展 {name} 加载失败，TXT 仍可使用。",
     "done": "已完成",
     "processing": "处理中…",
@@ -330,17 +333,26 @@
     "remove": "删除文档",
     "chunks": "{count} 个片段",
     "errors": {
-      "unsupported_type": "未启用该文件格式，请检查扩展。",
+      "unsupported_type": "当前无法解析此文件格式，请查看支持的格式。",
       "empty_document": "没有可处理的正文。",
-      "parse_failed": "解析失败，请使用 UTF-8 文本。",
+      "parse_failed": "文件损坏、格式不符或无法解析。",
       "model_failed": "本机模型加载或推理失败，请确认资源可用后重试。",
-      "file_too_large": "文件超过 2 MB 限制。",
+      "file_too_large": "文件超限：TXT/Markdown 最多 2 MiB，PDF/Office 最多 20 MiB；解压内容和页数另有限制。",
       "space_deleted": "目标空间已删除。",
       "invalid_embedding": "模型输出无效，请重试。",
       "token_limit": "文本无法在模型长度限制内分块。",
       "invalid_chunk_config": "分块参数无效。",
       "empty_query": "请输入问题。",
-      "query_too_long": "问题最多 1000 个字符。"
-    }
+      "query_too_long": "问题最多 1000 个字符。",
+      "encrypted_document": "文件已加密，请先解除密码后重试。",
+      "ocr_required": "包含无文字层的扫描页，尚未接入 OCR，整份文件未入库。",
+      "doc_service_unavailable": "旧版 DOC 本地解析服务不可用，请使用 npm run dev 或发行版启动器。"
+    },
+    "retryHint": "文件已保留，点击开始处理重试。",
+    "batch": "批次文件 {current} / {total}",
+    "encoded": "已编码 {current} / {total}",
+    "pdfWarning": "仅提取文字层；图片内容未进行 OCR。",
+    "formulaWarning": "部分公式没有已保存结果，已标注对应单元格。",
+    "documentWarning": "部分内容有限制，查看原文定位提示。"
   }
 }
