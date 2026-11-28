@@ -39,7 +39,7 @@ export function ModelSelect({ model, labelledBy, boxRef }) {
         aria-haspopup="listbox"
         aria-expanded={popover.open}
         aria-labelledby={`${labelledBy} ${listId}-value`}
-        disabled={!model.weight}
+        disabled={!model.weight || model.selectionLocked}
       >
         <span id={`${listId}-value`}>
           <strong>{model.precision ?? t('common.emptyValue')}</strong>
@@ -56,6 +56,7 @@ export function ModelSelect({ model, labelledBy, boxRef }) {
               type="button"
               role="option"
               aria-selected={selected}
+              disabled={model.selectionLocked}
               className={cx('model-option', selected && 'is-selected')}
               onClick={() => { model.setChoice(option.value); popover.close(); popover.anchorRef.current?.focus(); }}
             >

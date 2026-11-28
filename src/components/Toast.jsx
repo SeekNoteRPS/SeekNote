@@ -47,7 +47,7 @@ export function ToastProvider({ children }) {
     animation.current = element.animate(ENTER, { duration: prefersReducedMotion() ? 0 : 280, easing: 'cubic-bezier(.05, .7, .1, 1)', fill: 'both' });
   }, [hide]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); animation.current?.cancel(); }, []);
 
   return (
     <ToastContext.Provider value={notify}>

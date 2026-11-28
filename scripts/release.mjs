@@ -1,6 +1,8 @@
 import { cp, mkdir, readFile, writeFile, readdir, copyFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, sep } from 'node:path';
+import { modelConfig } from '../src/config/model.js';
+import { build } from 'rolldown';
 const target = resolve('release-build/SeekNote-0.1.0');
 if (!target.startsWith(resolve('release-build') + sep)) throw new Error('Invalid release output path');
 await rm(target, { recursive: true, force: true });
@@ -11,9 +13,14 @@ await mkdir(model + '/onnx', { recursive: true });
 for (const name of ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'README.md', 'upstream-manifest.json']) {
   await copyFile('model/multilingual-e5-small/' + name, model + '/' + name);
 }
-await copyFile('model/multilingual-e5-small/onnx/model_quantized.onnx', model + '/onnx/model_quantized.onnx');
+for (const { file } of modelConfig.weights) {
+  await copyFile(`model/${modelConfig.id}/onnx/${file}`, `${model}/onnx/${file}`);
+}
 await mkdir(target + '/scripts', { recursive: true });
 await copyFile('scripts/serve.mjs', target + '/scripts/serve.mjs');
+await build({ input: 'scripts/doc-service.mjs', platform: 'node', output: { file: target + '/scripts/doc-service.cjs', format: 'cjs' } });
+const server = await readFile(target + '/scripts/serve.mjs', 'utf8');
+await writeFile(target + '/scripts/serve.mjs', server.replace("'./doc-service.mjs'", "'./doc-service.cjs'"));
 await cp('examples', target + '/examples', { recursive: true });
 await cp('THIRD_PARTY', target + '/THIRD_PARTY', { recursive: true });
 await copyFile('LICENSE', target + '/LICENSE');

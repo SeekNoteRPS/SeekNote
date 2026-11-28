@@ -13,3 +13,5 @@ createRoot(document.getElementById('app')).render(
     <App />
   </StrictMode>,
 );
+
+import './styles/document-feedback.css';

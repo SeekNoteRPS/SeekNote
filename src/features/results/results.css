@@ -16,8 +16,6 @@
 .source-body { padding: 0 24px 24px; max-height: 60vh; overflow: auto; }
 .source-body pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.8; }
 .dialog--source { width: min(760px, 94vw); }
-.connector-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
-.connector-controls label { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
 .file-error { color: #b34230; white-space: normal; }
 @media (max-width: 560px) { .library-list > li { align-items: start; flex-direction: column; } }
 

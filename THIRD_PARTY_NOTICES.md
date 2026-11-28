@@ -1,16 +1,85 @@
-# 第三方来源与声明
+# Third party notices
 
-SeekNote 原始页面、模型和语料来自用户提供的 stepfun.zip。原始 README 另存于 docs/BASELINE.md。本次新增核心、扩展、测试和交付脚本以 MIT 提供；原有代码与第三方材料的权利不因本次整理而改变。对外开源前应由团队确认原始界面的授权。
+The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_PARTY/. Runtime and parser dependency license files are in THIRD_PARTY/<package>/.
 
-| 组件 | 锁定版本或来源 | 许可 |
-| --- | --- | --- |
-| React / React DOM | 19.3.1 | MIT |
-| Transformers.js | 4.3.2 | Apache-2.0 |
-| ONNX Runtime Web | 1.31.0-dev.20260914-8d85527a0 | MIT |
-| multilingual-e5-small | intfloat 模型，Xenova ONNX 转换 | 模型卡标记 MIT |
-| Vue 中文文档样例 | 随原包 data/zh，来源详见 data/README.md | 保留 data/LICENSE-VUE.txt |
-| MIRACL 语料 | 原包 data/，不作为运行必需 | 保留 data/LICENSE-MIRACL.txt |
-
-模型来源：https://huggingface.co/intfloat/multilingual-e5-small ，ONNX 来源：https://huggingface.co/Xenova/multilingual-e5-small 。模型声明与权重摘要保留在 model/multilingual-e5-small/upstream-manifest.json。官方模型卡：https://huggingface.co/intfloat/multilingual-e5-small/raw/main/README.md 。
-
-本次发行物只包含 INT8 权重，不包含 FP16 / FP32。所有已安装依赖可找到的原始许可文件复制到 THIRD_PARTY/，随发行物保留；不可删除其中的版权与许可声明。上述摘要不替代这些原文。
+- @huggingface/jinja 0.5.13: MIT
+- @huggingface/tokenizers 0.2.0: Apache-2.0
+- @huggingface/transformers 4.3.2: Apache-2.0
+- @img/colour 1.1.0: MIT
+- @img/sharp-win32-x64 0.35.5: Apache-2.0 AND LGPL-3.0-or-later
+- @napi-rs/canvas 1.2.1: MIT
+- @napi-rs/canvas-win32-x64-msvc 1.2.1: MIT
+- @nodable/entities 3.1.0: MIT
+- @oxc-project/types 0.155.0: MIT
+- @playwright/test 1.65.1: Apache-2.0
+- @protobufjs/aspromise 1.1.2: BSD-3-Clause
+- @protobufjs/base64 1.1.2: BSD-3-Clause
+- @protobufjs/codegen 2.0.5: BSD-3-Clause
+- @protobufjs/eventemitter 1.1.1: BSD-3-Clause
+- @protobufjs/fetch 1.1.1: BSD-3-Clause
+- @protobufjs/float 1.0.2: BSD-3-Clause
+- @protobufjs/path 1.1.2: BSD-3-Clause
+- @protobufjs/pool 1.1.0: BSD-3-Clause
+- @protobufjs/utf8 1.1.2: BSD-3-Clause
+- @rolldown/binding-win32-x64-msvc 1.2.15: MIT
+- @rolldown/pluginutils 1.0.1: MIT
+- @types/node 26.6.6: MIT
+- @vitejs/plugin-react 6.1.2: MIT
+- adm-zip 0.6.1: MIT
+- anynum 1.0.1: MIT
+- buffer-crc32 0.2.13: MIT
+- define-data-property 1.1.4: MIT
+- define-properties 1.2.1: MIT
+- detect-libc 2.1.2: Apache-2.0
+- es-define-property 1.0.1: MIT
+- es-errors 1.3.0: MIT
+- escape-string-regexp 4.0.0: MIT
+- fast-xml-builder 1.3.2: MIT
+- fast-xml-parser 5.12.1: MIT
+- fd-slicer 1.1.0: MIT
+- fdir 6.5.0: MIT
+- fflate 0.8.3: MIT
+- flatbuffers 25.9.23: Apache-2.0
+- global-agent 4.1.7: BSD-3-Clause
+- globalthis 1.0.4: MIT
+- gopd 1.2.0: MIT
+- guid-typescript 1.0.9: ISC
+- has-property-descriptors 1.0.2: MIT
+- is-unsafe 2.0.3: MIT
+- lightningcss 1.33.0: MPL-2.0
+- lightningcss-win32-x64-msvc 1.33.0: MPL-2.0
+- long 5.3.2: Apache-2.0
+- matcher 4.0.0: MIT
+- nanoid 3.3.20: MIT
+- object-keys 1.1.1: MIT
+- onnxruntime-common 1.30.0: MIT
+- onnxruntime-node 1.30.0: MIT
+- onnxruntime-web 1.31.0-dev.20260914-8d85527a0: MIT
+- path-expression-matcher 1.6.2: MIT
+- pdfjs-dist 6.5.438: Apache-2.0
+- pend 1.2.0: MIT
+- picocolors 1.1.1: ISC
+- picomatch 4.0.7: MIT
+- platform 1.3.6: MIT
+- playwright 1.65.1: Apache-2.0
+- playwright-core 1.65.1: Apache-2.0
+- postcss 8.5.32: MIT
+- protobufjs 7.6.6: BSD-3-Clause
+- react 19.3.1: MIT
+- react-dom 19.3.1: MIT
+- rolldown 1.2.15: MIT
+- saxes 5.0.1: ISC
+- scheduler 0.28.0: MIT
+- semver 7.8.6: ISC
+- serialize-error 8.1.0: MIT
+- sharp 0.35.5: Apache-2.0
+- source-map-js 1.2.2: BSD-3-Clause
+- strnum 2.5.1: MIT
+- tinyglobby 0.2.17: MIT
+- type-fest 0.20.2: (MIT OR CC0-1.0)
+- undici-types 8.9.0: MIT
+- vite 8.3.5: MIT
+- word-extractor 1.0.4: MIT
+- xml-naming 0.3.1: MIT
+- xmlchars 2.2.0: MIT
+- yauzl 2.10.0: MIT

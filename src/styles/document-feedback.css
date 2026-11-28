@@ -1,0 +1,12 @@
+.result-meta strong, .section-path, .queued-file-details strong, .file-error,
+.pipeline-label > span, .intake-notice-error { overflow-wrap: anywhere; min-width: 0; }
+.pipeline-label { gap: 12px; }
+.file-error { white-space: normal; }
+.source-body { min-height: 0; }
+.toast { max-width: min(520px, calc(100vw - 32px)); margin-bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 600px) {
+  .intake-flow { display: flex; flex-direction: column; overflow: visible; }
+  .intake-stage { width: 100%; min-width: 0; flex: none; }
+  .intake-pager, .flow-arrow { display: none; }
+  .dialog--source .dialog-header { padding-top: max(16px, env(safe-area-inset-top)); }
+}

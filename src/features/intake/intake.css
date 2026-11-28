@@ -39,6 +39,20 @@
   color: var(--muted);
 }
 
+.intake-notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.intake-notice-error {
+  color: var(--warning-text);
+}
+
 .intake-privacy .icon {
   width: 13px;
   height: 13px;
@@ -246,6 +260,9 @@
 .format-tags {
   display: inline-flex;
   gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
 }
 
 .format-tags span {

@@ -1,0 +1,18 @@
+✔ DOCX table retains heading, header and data row (21.2024ms)
+✔ PPTX physical presentation order and slide 3 (9.8395ms)
+✔ XLSX named sheet, header, row and missing formula cache (4.3102ms)
+✔ real binary DOC preserves body (5.4012ms)
+✔ encrypted and corrupt DOC fail (3.2096ms)
+✔ atomic indexing, partial inference failure and retry (260.5841ms)
+✔ source survives chunks and search; spaces and precision stores isolated (71.0828ms)
+✔ delete during inference cannot resurrect a space (6.6201ms)
+✔ independent Markdown and TXT coexist; unsupported and damaged files fail (8.5279ms)
+✔ oversized input fails before parsing (1.2055ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 622.631

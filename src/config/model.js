@@ -4,10 +4,10 @@ export const modelConfig = {
   id: 'multilingual-e5-small',
   dimensions: 384,
   weights: [
-    { precision: 'INT8', bytes: 118308185, baseline: true },
+    { precision: 'FP32', dtype: 'fp32', file: 'model.onnx', bytes: 470268533, baseline: true },
+    { precision: 'FP16', dtype: 'fp16', file: 'model_fp16.onnx', bytes: 235336732 },
+    { precision: 'INT8', dtype: 'q8', file: 'model_quantized.onnx', bytes: 118308185 },
   ],
-  // Recommended weights per backend (used when the user's choice is "auto"): WebGPU runs
-  // FP16 natively; the WASM fallback uses INT8 for the smallest download.
-  precisionByBackend: { checking: 'INT8', webgpu: 'INT8', wasm: 'INT8' },
+  precisionByBackend: { checking: 'INT8', wasm: 'INT8' },
 };
 

@@ -7,6 +7,8 @@ import { t } from '../../i18n/index.js';
 import { cx, scrollIntoViewIfNeeded } from '../../lib/format.js';
 import { LibraryEmpty } from '../documents/LibraryEmpty.jsx';
 import './results.css';
+import { sourceLabel } from '../../lib/source.js';
+import { getLocale } from '../../i18n/index.js';
 
 const PREFIX = 'browse';
 const TIPS = [
@@ -36,6 +38,10 @@ function GhostResults() {
 export function BrowseView({ view, onViewChange, query, documentCount, documents = [], onAddDocuments, onRemoveDocument }) {
   const sectionRef = useRef(null);
   const [source, setSource] = useState(null);
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const openSource = (value) => { setSource(value); setSourceOpen(true); };
+  const closeSource = () => setSourceOpen(false);
+  const location = (value) => sourceLabel(value, getLocale() === 'en');
   useEffect(() => { if (query) scrollIntoViewIfNeeded(sectionRef.current, 'start'); }, [query]);
 
   const items = [
@@ -62,8 +68,10 @@ export function BrowseView({ view, onViewChange, query, documentCount, documents
               {query.results.map((hit) => <li key={hit.chunkId} className="result-card">
                 <div className="result-meta"><strong>{hit.fileName}</strong><span>{t('kb.score')} {hit.score.toFixed(4)}</span></div>
                 {hit.sectionPath.length > 0 && <p className="section-path">{hit.sectionPath.join(' › ')}</p>}
+                {hit.source && <p className="section-path">{location(hit.source)}</p>}
+                {hit.source?.warning && <p role="status">{t(hit.source.warning.startsWith('formula_missing') ? 'kb.formulaWarning' : 'kb.pdfWarning')}</p>}
                 <p className="result-excerpt">{hit.text}</p>
-                <button className="text-button" type="button" onClick={() => setSource(hit)}>{t('kb.source')}</button>
+                <button className="text-button" type="button" onClick={() => openSource(hit)}>{t('kb.source')}</button>
               </li>)}
             </ol>
           </div> : <div className="results-split">
@@ -85,14 +93,15 @@ export function BrowseView({ view, onViewChange, query, documentCount, documents
         <div className={cx('pane', view === 'library' && 'is-active')} role="tabpanel" id={panelId(PREFIX, 'library')} aria-labelledby={tabId(PREFIX, 'library')} inert={view !== 'library'}>
           {documents.length ? <ul className="library-list">{documents.map((doc) => <li key={doc.id}>
             <span><strong>{doc.fileName}</strong><small>{t('kb.chunks', { count: doc.chunks.length })}</small></span>
-            <div><button className="text-button" type="button" onClick={() => setSource({ fileName: doc.fileName, sectionPath: [], text: doc.chunks.map((chunk) => (chunk.sectionPath.join(' › ') || '') + '\n' + chunk.text).join('\n\n') })}>{t('kb.source')}</button>
+            {doc.warnings?.length > 0 && <small>{t('kb.documentWarning')}</small>}
+            <div><button className="text-button" type="button" onClick={() => openSource({ fileName: doc.fileName, sectionPath: [], text: doc.chunks.map((chunk) => [chunk.sectionPath.join(' › '), location(chunk.source), chunk.text].filter(Boolean).join('\n')).join('\n\n') })}>{t('kb.source')}</button>
             <button className="text-button" type="button" onClick={() => onRemoveDocument(doc.id)}>{t('kb.remove')}</button></div>
           </li>)}</ul> : <LibraryEmpty onAdd={onAddDocuments} />}
         </div>
       </div>
-      <Dialog open={Boolean(source)} onClose={() => setSource(null)} titleId="source-title" className="dialog--source">
-        <DialogHeader id="source-title" icon="file" title={source?.fileName ?? t('kb.sourceTitle')} closeLabel={t('common.close')} onClose={() => setSource(null)} />
-        <div className="source-body"><p>{source?.sectionPath?.join(' › ')}</p><pre>{source?.text}</pre></div>
+      <Dialog open={sourceOpen} onClose={closeSource} onAfterClose={() => setSource(null)} titleId="source-title" className="dialog--source">
+        <DialogHeader id="source-title" icon="file" title={source?.fileName ?? t('kb.sourceTitle')} closeLabel={t('common.close')} onClose={closeSource} />
+        <div className="source-body"><p>{[source?.sectionPath?.join(' › '), location(source?.source)].filter(Boolean).join(' · ')}</p><pre>{source?.text}</pre></div>
       </Dialog>
     </section>
   );

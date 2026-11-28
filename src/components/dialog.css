@@ -52,6 +52,10 @@
   }
 }
 
+/* Preserve the source preview's geometry throughout its exit transition. */
+.dialog--source[data-closing] { animation-name: source-fade-out; }
+@keyframes source-fade-out { to { opacity: 0; } }
+
 .dialog-header {
   display: flex;
   align-items: flex-start;

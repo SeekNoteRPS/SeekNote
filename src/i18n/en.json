@@ -111,8 +111,9 @@
     "addToQueue": "Add to queue",
     "pasteEmpty": "Paste some text first.",
     "pasteFilename": "pasted-note-{number}.txt",
-    "unsupported": "Skipped {count} files: format not enabled.",
-    "privacy": "Processed in your browser, never uploaded",
+    "unsupported": "Skipped {count} files. See the supported formats in the import panel.",
+    "privacy": "Processed on this device, not sent to the cloud",
+    "formatsLoading": "Loading available file formats. Please wait.",
     "formatsLabel": "Supported formats",
     "overlayTitle": "Drop to add",
     "overlayHint": "Supports currently enabled document formats"
@@ -128,7 +129,9 @@
       "read": "Split",
       "embed": "Understand",
       "write": "Store",
-      "refresh": "Index"
+      "refresh": "Index",
+      "parse": "Extracting text",
+      "model": "Preparing local model"
     },
     "overall": "Current file embedding",
     "notStarted": "Not started",
@@ -148,7 +151,7 @@
     "model": "Model",
     "backend": "Backend",
     "database": "Database",
-    "backendNote": "Course edition uses local INT8 / WASM inference. Model cache persists; documents and index clear on reload.",
+    "backendNote": "Inference runs locally with WASM. Auto selects INT8. Each precision has its own index. Reloading clears the indexes.",
     "quality": "Recall@5",
     "sizeNote": "Sizes are ONNX weight files, tokenizer excluded.",
     "tabs": {
@@ -165,7 +168,7 @@
     "webgpuShort": "WebGPU",
     "wasm": "Compatibility · WASM",
     "wasmShort": "WASM",
-    "bannerTitle": "Local INT8 / WASM engine ready",
+    "bannerTitle": "Local WASM engine ready",
     "reasons": {
       "unsupported": "This browser doesn't support WebGPU. Processing is slower, but everything still works.",
       "noAdapter": "No usable GPU was found. Processing is slower, but everything still works.",
@@ -317,8 +320,8 @@
     "database": "Storage"
   },
   "kb": {
-    "markdown": "Enable Markdown extension",
-    "memoryNote": "The index lives in this page. Import documents again after reloading.",
+    "extensionManifestError": "Could not load the format list. TXT is still available.",
+    "memoryNote": "Each precision has its own in-page index. Import documents again after reloading.",
     "extensionError": "Extension {name} failed to load. TXT remains available.",
     "done": "Done",
     "processing": "Processing…",
@@ -330,17 +333,26 @@
     "remove": "Remove document",
     "chunks": "{count} chunks",
     "errors": {
-      "unsupported_type": "This format is not enabled. Check extensions.",
+      "unsupported_type": "This file format cannot be processed. See the supported formats.",
       "empty_document": "No body text to process.",
-      "parse_failed": "Parsing failed. Use UTF-8 text.",
+      "parse_failed": "File is damaged, mismatched, or unreadable.",
       "model_failed": "Local model loading or inference failed. Check assets and retry.",
-      "file_too_large": "File exceeds the 2 MB limit.",
+      "file_too_large": "File limit exceeded: 2 MiB for TXT/Markdown, 20 MiB for PDF/Office; expanded content and pages are also limited.",
       "space_deleted": "The target space was deleted.",
       "invalid_embedding": "Invalid model output. Please retry.",
       "token_limit": "Text cannot fit the model token limit.",
       "invalid_chunk_config": "Invalid chunk configuration.",
       "empty_query": "Enter a question.",
-      "query_too_long": "Questions must not exceed 1000 characters."
-    }
+      "query_too_long": "Questions must not exceed 1000 characters.",
+      "encrypted_document": "Encrypted file. Remove password and retry.",
+      "ocr_required": "Image-only scanned pages require OCR. Nothing indexed.",
+      "doc_service_unavailable": "Local DOC service unavailable. Use npm run dev or the release launcher."
+    },
+    "retryHint": "File retained. Start processing to retry.",
+    "batch": "Batch file {current} / {total}",
+    "encoded": "Encoded {current} / {total}",
+    "pdfWarning": "Text layer only; images were not OCR processed.",
+    "formulaWarning": "Some formulas have no saved result; affected cells are marked.",
+    "documentWarning": "Extraction limitations apply; check source notices."
   }
 }

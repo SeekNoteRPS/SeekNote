@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../components/Icon.jsx';
 import { t } from '../../i18n/index.js';
 
-// Explicit notice when WebGPU is unavailable and the app falls back to WASM.
+// Show the runtime status once the selected weights have initialized.
 export function BackendBanner({ probe }) {
   const [dismissed, setDismissed] = useState(false);
   if (probe.backend !== 'wasm' || dismissed) return null;
