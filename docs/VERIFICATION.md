@@ -7,7 +7,7 @@ Windows 本机，Node.js 24.18.0、npm 11.16.0、Microsoft Edge。所有测试�
 ## 已通过
 
 - npm run check：JS 语法、双语键及参数、独立 Markdown 制品一致性。
-- npm test：27 个测试全部通过；包括恢复的基线缓存和核心测试。
+- npm test：36 个测试全部通过；包括恢复的缓存、核心、建议词和计时日志基线测试。
 - 浏览器真实 E5：INT8、FP16、FP32，五类文档各档检索一次，共 15 个格式/精度来源核对。
 - PDF 第 2 页 ORBIT-729；DOCX 表 1 第 2 行 73921；DOC 唯一句 LEGACY-592；PPTX 第 3 张 NEPTUNE-843；XLSX Archive Metrics!A2:B2 的 48271。
 - 扫描、混合扫描 PDF 提示 OCR 不可用；加密和损坏文件失败不入库。
