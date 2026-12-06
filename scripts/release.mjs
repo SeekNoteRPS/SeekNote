@@ -8,13 +8,14 @@ if (!target.startsWith(resolve('release-build') + sep)) throw new Error('Invalid
 await rm(target, { recursive: true, force: true });
 await mkdir(target, { recursive: true });
 await cp('dist', target, { recursive: true });
-const model = target + '/models/multilingual-e5-small';
-await mkdir(model + '/onnx', { recursive: true });
-for (const name of ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'README.md', 'upstream-manifest.json']) {
-  await copyFile('model/multilingual-e5-small/' + name, model + '/' + name);
-}
-for (const { file } of modelConfig.weights) {
-  await copyFile(`model/${modelConfig.id}/onnx/${file}`, `${model}/onnx/${file}`);
+// Both gte models, FP16 and INT8 weights only (see modelConfig.weights).
+for (const id of [modelConfig.embedding.id, modelConfig.reranker.id]) {
+  const model = `${target}/models/${id}`;
+  await mkdir(model + '/onnx', { recursive: true });
+  for (const name of ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'README.md']) {
+    await copyFile(`model/${id}/${name}`, `${model}/${name}`);
+  }
+  for (const { file } of modelConfig.weights) await copyFile(`model/${id}/onnx/${file}`, `${model}/onnx/${file}`);
 }
 await mkdir(target + '/scripts', { recursive: true });
 await copyFile('scripts/serve.mjs', target + '/scripts/serve.mjs');
@@ -26,7 +27,7 @@ await cp('THIRD_PARTY', target + '/THIRD_PARTY', { recursive: true });
 await copyFile('LICENSE', target + '/LICENSE');
 await copyFile('THIRD_PARTY_NOTICES.md', target + '/THIRD_PARTY_NOTICES.md');
 await writeFile(target + '/start.cmd', '@echo off\r\ncd /d "%~dp0"\r\nnode scripts/serve.mjs\r\npause\r\n');
-await writeFile(target + '/README.txt', 'SeekNote 0.1.0\nRequires Node.js 22.12+ (tested on 24.18.0).\nRun: node scripts/serve.mjs\nOpen http://127.0.0.1:5173/\nNo npm install or internet connection is required for this distribution.\nTo change port: set PORT=5174 (Windows cmd), then run the command above.\nImport examples/*.txt and examples/04-vue-computed.md in the UI.\nDocuments and index clear on reload; model cache remains local.\n');
+await writeFile(target + '/README.txt', 'SeekNote 0.1.0\nRequires Node.js 22.12+ (tested on 24.18.0).\nRun: node scripts/serve.mjs\nOpen http://127.0.0.1:5173/\nNo npm install or internet connection is required for this distribution.\nTo change port: set PORT=5174 (Windows cmd), then run the command above.\nImport examples/*.txt and examples/04-vue-computed.md in the UI.\nThe index is stored in the browser (SQLite on OPFS) and survives reloads; model files are cached locally.\nModels: gte-multilingual-base (embedding) and gte-multilingual-reranker-base, FP16 (WebGPU) and INT8 (CPU).\n');
 const hashes = [];
 async function walk(dir, prefix = '') {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

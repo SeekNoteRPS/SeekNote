@@ -3,7 +3,8 @@ import { Phrases } from '../../components/Phrases.jsx';
 import { t } from '../../i18n/index.js';
 import './documents.css';
 
-// Library tab content. Only an empty state for now: nothing is indexed until processing exists.
+// Empty library of the current space. The index is persistent, so this only shows for a space
+// that really has no documents.
 export function LibraryEmpty({ onAdd }) {
   return (
     <div className="empty-state documents-empty">
@@ -14,7 +15,9 @@ export function LibraryEmpty({ onAdd }) {
       </div>
       <h3>{t('documents.emptyTitle')}</h3>
       <p><Phrases text={t('documents.emptyDescription')} /></p>
-      <button className="button button--tonal" type="button" onClick={onAdd}><Icon name="plus" /><span>{t('documents.add')}</span></button>
+      <div className="documents-actions">
+        <button className="button button--tonal" type="button" onClick={onAdd}><Icon name="plus" /><span>{t('documents.add')}</span></button>
+      </div>
     </div>
   );
 }

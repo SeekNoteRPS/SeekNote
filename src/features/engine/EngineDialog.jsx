@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Dialog, DialogHeader } from '../../components/Dialog.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { Phrases } from '../../components/Phrases.jsx';
@@ -23,6 +23,10 @@ const formatMs = (ms) => (ms >= 1000
   ? t('perf.seconds', { value: formatNumber(ms / 1000, { maximumFractionDigits: 2 }) })
   : t('perf.ms', { value: formatNumber(ms, { maximumFractionDigits: ms < 10 ? 1 : 0 }) }));
 
+// Entries written by another version of the app may carry a stage this one has no name for.
+function label(group, stage, fallback) {
+  try { return t(`perf.${group}.${stage}`); } catch { return fallback; }
+}
 // What each stage measures, on demand: one popover instead of a note on every row.
 function StageGuide() {
   const guideId = useId();
@@ -72,7 +76,7 @@ function PerfLog() {
         <ScrollArea as="ol" className="perf-log-scroll" viewportClassName="perf-log">
           {shown.map((entry) => (
             <li key={entry.id}>
-              <span className="perf-log-stage" title={t(`perf.notes.${entry.stage}`)}>{t(`perf.stages.${entry.stage}`)}</span>
+              <span className="perf-log-stage" title={label('notes', entry.stage, '')}>{label('stages', entry.stage, entry.stage)}</span>
               <span className="perf-log-ms">{formatMs(entry.ms)}</span>
               <span className="perf-log-meta">
                 <time dateTime={new Date(entry.at).toISOString()}>{time.format(entry.at)}</time>
@@ -102,6 +106,7 @@ function Overview({ probe, model }) {
         <h3 className="engine-heading" id="overview-status-title">{t('engine.statusTitle')}</h3>
         <dl className="engine-status">
           <div><dt><Icon name="zap" /><span>{t('engine.backend')}</span></dt><dd><BackendStatus probe={probe} /></dd></div>
+          <div><dt><Icon name="cpu" /><span>{t('runtime.thread')}</span></dt><dd>{t(`runtime.threads.${probe.mode}`)}{probe.mode === 'worker' && probe.parsers > 1 && ` · ${t('runtime.parsers', { count: probe.parsers })}`}</dd></div>
           <div>
             <dt><Icon name="layers" /><span>{t('engine.model')}</span></dt>
             <dd>{model.precision ?? t('common.emptyValue')}{model.choice === 'auto' && <span className="badge badge--accent">{t('model.autoTag')}</span>}</dd>
@@ -122,8 +127,7 @@ function ModelRow({ option, model, baseline }) {
   const checked = option.value === model.choice;
   const meta = !option.weight
     ? (option.target ? t('model.autoSub', { precision: option.target }) : t('model.autoPending'))
-    : option.baseline ? t('model.sizeBaseline', { size: option.size })
-      : t('model.sizeRatio', { size: option.size, ratio: formatRatio(baseline.bytes / option.weight.bytes) });
+    : t(option.weight.device === 'webgpu' ? 'model.sizeGpu' : 'model.sizeCpu', { size: option.size });
 
   return (
     <div className={cx('model-row', checked && 'is-checked')}>
@@ -164,7 +168,9 @@ function ModelFiles({ model }) {
                 <li key={weight.precision}>
                   <span className="cache-name">{weight.precision}</span>
                   <span className="cache-size">{formatSize(weight.bytes)}</span>
-                  <button className="text-button" type="button" onClick={() => model.remove(weight.precision)} disabled={Boolean(model.job)} aria-label={t('model.remove', { precision: weight.precision })}>{t('model.removeShort')}</button>
+                  {model.sources?.[weight.precision] === 'server'
+                    ? <span className="cache-source">{t('model.sourceLocal')}</span>
+                    : <button className="text-button" type="button" onClick={() => model.remove(weight.precision)} disabled={Boolean(model.job)} aria-label={t('model.remove', { precision: weight.precision })}>{t('model.removeShort')}</button>}
                 </li>
               ))}
             </ul>
@@ -194,22 +200,24 @@ function ModelFiles({ model }) {
   );
 }
 
-export function EngineDialog({ open, onClose, probe, model }) {
-  const [tab, setTab] = useState('overview');
+export function EngineDialog({ open, initialTab = 'overview', onClose, probe, model }) {
+  const [tab, setTab] = useState(initialTab);
+  // Each opening starts on the requested tab ("change model" opens the model list directly).
+  useEffect(() => { if (open) setTab(initialTab); }, [open, initialTab]);
   const tabs = [
     { value: 'overview', label: t('engine.tabs.overview') },
     { value: 'models', label: t('engine.tabs.models') },
   ];
   return (
-    <Dialog open={open} onClose={onClose} titleId="engine-title" className="dialog--engine">
+    <Dialog open={open} onClose={onClose} titleId="engine-title" className="dialog--engine" lazy>
       <DialogHeader id="engine-title" icon="cpu" title={t('engine.title')} closeLabel={t('engine.close')} onClose={onClose} />
       <div className="engine-tabs">
         <TabList idPrefix={PREFIX} items={tabs} value={tab} onChange={setTab} label={t('engine.title')} className="segmented" indicatorClassName="segmented-thumb" />
       </div>
-      <div key={tab} className="dialog-body engine-body" role="tabpanel" id={panelId(PREFIX, tab)} aria-labelledby={tabId(PREFIX, tab)}>
+      <ScrollArea key={tab} className="dialog-scroll" viewportClassName="dialog-body engine-body" role="tabpanel" id={panelId(PREFIX, tab)} aria-labelledby={tabId(PREFIX, tab)}>
         {tab === 'overview' && <Overview probe={probe} model={model} />}
         {tab === 'models' && <ModelFiles model={model} />}
-      </div>
+      </ScrollArea>
       <div className="dialog-footer">
         {FOOTER_NOTES[tab] && <span className="dialog-footer-note"><Icon name={FOOTER_NOTES[tab].icon} /><span><Phrases text={t(FOOTER_NOTES[tab].text)} /></span></span>}
         <button className="button button--secondary" type="button" onClick={onClose}>{t('common.close')}</button>

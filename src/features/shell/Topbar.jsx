@@ -5,25 +5,27 @@ import { cx } from '../../lib/format.js';
 import { LocaleToggle } from '../appearance/LocaleToggle.jsx';
 import { ThemeToggle } from '../appearance/ThemeToggle.jsx';
 
-// No full-width bar: two floating islands over the canvas. A soft fade appears behind them
-// once the page scrolls, so content passing underneath stays readable without any blur.
-export function Topbar({ isDrawer, drawerOpen, onOpenDrawer, menuRef, sidebarId, spaceName, documentCount, onOpenDialog }) {
+// Two floating islands over the content column (outside its scroll region, so they never
+// move). A soft fade appears behind them once the content is scrolled.
+export function Topbar({ isDrawer, sidebarShown, onToggleSidebar, menuRef, sidebarId, spaceName, documentCount, onOpenDialog, scrollRef }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    const scroller = scrollRef?.current;
+    if (!scroller) return undefined;
+    const onScroll = () => setScrolled(scroller.scrollTop > 4);
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [scrollRef]);
+  const toggleLabel = isDrawer ? t('workspace.openMenu') : t(sidebarShown ? 'workspace.hideSidebar' : 'workspace.showSidebar');
   return (
-    <header className={cx('topbar', scrolled && 'is-scrolled')}>
+    <header className={cx('topbar', 'reveal', scrolled && 'is-scrolled')} style={{ '--i': 0 }}>
       <div className="island island--crumb">
-        {isDrawer && (
-          <button ref={menuRef} className="icon-button" type="button" onClick={onOpenDrawer} aria-controls={sidebarId} aria-expanded={drawerOpen} aria-label={t('workspace.openMenu')}><Icon name="menu" /></button>
-        )}
+        {/* One place for the sidebar control: it moves with this bar while the sidebar slides. */}
+        <button ref={menuRef} className="icon-button" type="button" onClick={onToggleSidebar} aria-controls={sidebarId} aria-expanded={sidebarShown} aria-label={toggleLabel} title={toggleLabel}>
+          <Icon name={isDrawer ? 'menu' : 'sidebar'} />
+        </button>
         <span className="crumb">
-          {!isDrawer && <Icon name="folder" />}
           <strong>{spaceName}</strong>
           <span className="badge">{t('workspace.documentCount', { count: documentCount })}</span>
         </span>

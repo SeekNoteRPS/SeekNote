@@ -32,23 +32,34 @@ beforeEach(() => {
   requested = [];
 });
 
-test('a second precision reuses the shared tokenizer and config', async () => {
-  await downloadModel('FP32');
+test('a precision covers the embedding and the reranker model', () => {
+  const files = filesFor('INT8');
+  assert.ok(files.includes('/models/gte-multilingual-base/onnx/model_int8.onnx'));
+  assert.ok(files.includes('/models/gte-multilingual-reranker-base/onnx/model_int8.onnx'));
+  assert.ok(files.includes('/models/gte-multilingual-reranker-base/tokenizer.json'));
+  assert.deepEqual(filesFor('FP16', ['gte-multilingual-base']).filter((url) => url.endsWith('.onnx')), ['/models/gte-multilingual-base/onnx/model_fp16.onnx']);
+});
+
+test('a second precision reuses each model\'s shared tokenizer and config', async () => {
+  await downloadModel('INT8');
   requested = [];
   const { downloaded } = await downloadModel('FP16');
-  assert.equal(downloaded, 100);
-  assert.deepEqual(requested.filter((line) => line.startsWith('GET')), ['GET /models/multilingual-e5-small/onnx/model_fp16.onnx']);
-  assert.equal((await cacheStatus('FP32')).complete, true);
+  assert.equal(downloaded, 200);
+  assert.deepEqual(requested.filter((line) => line.startsWith('GET')).sort(), [
+    'GET /models/gte-multilingual-base/onnx/model_fp16.onnx',
+    'GET /models/gte-multilingual-reranker-base/onnx/model_fp16.onnx',
+  ]);
+  assert.equal((await cacheStatus('INT8')).complete, true);
   assert.equal((await cacheStatus('FP16')).complete, true);
 });
 
-test('removing one precision keeps the others complete', async () => {
-  await downloadModel('FP32');
+test('removing one precision keeps the other complete', async () => {
+  await downloadModel('INT8');
   await downloadModel('FP16');
   await removeModel('FP16');
   assert.equal((await cacheStatus('FP16')).complete, false);
-  assert.equal((await cacheStatus('FP32')).complete, true);
-  assert.deepEqual(cachedUrls(), filesFor('FP32').sort());
+  assert.equal((await cacheStatus('INT8')).complete, true);
+  assert.deepEqual(cachedUrls(), filesFor('INT8').sort());
 });
 
 test('removing the last precision also clears the shared files', async () => {

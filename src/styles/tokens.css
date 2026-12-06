@@ -4,11 +4,11 @@
    Theme / accent / motion are resolved by features/appearance and written to <html>. */
 :root {
   /* Shape */
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-xs: 8px;   /* tags, counts, page field */
+  --radius-sm: 12px;   /* buttons, inputs, toasts, menu rows */
+  --radius: 16px;     /* cards, rows, islands */
+  --radius-lg: 24px;  /* panels: intake, results well, sidebar runtime */
+  --radius-xl: 32px;  /* large dialogs, sheets */
   --radius-full: 999px;
 
   /* Motion — animations only touch transform / opacity (compositor-friendly) */
@@ -58,7 +58,7 @@
   --sidebar-width: 296px;
   --canvas-max: 1040px;
   --sheet-width: 440px;
-  --topbar-height: 64px;
+  --topbar-height: 52px;
   --gutter: 32px;
 
   /* Light palette */

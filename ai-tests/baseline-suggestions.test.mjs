@@ -43,3 +43,14 @@ test('returns nothing when there is no user material', () => {
   assert.deepEqual(pickSuggestions({}), []);
   assert.ok(similarity('Computed', 'computed!') === 1);
 });
+
+test('refresh rounds show other headings, without recent searches', async () => {
+  const { candidateCount } = await import('../src/lib/suggestions.js');
+  const documents = [{ id: 'a', addedAt: 2, candidates: ['岭回归代码实现', '前向逐步回归概述', '预测乐高玩具价格', '鲍鱼年龄预测'] }];
+  const first = pickSuggestions({ documents, history: ['上次的问题'] });
+  const next = pickSuggestions({ documents, history: ['上次的问题'], round: 1 });
+  assert.equal(first[0].text, '上次的问题');
+  assert.ok(next.every((item) => item.source === 'document'));
+  assert.notDeepEqual(next.map((i) => i.text), first.filter((i) => i.source === 'document').map((i) => i.text));
+  assert.equal(candidateCount(documents), 4);
+});

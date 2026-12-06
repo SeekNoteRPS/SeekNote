@@ -3,8 +3,15 @@ import { cx } from '../lib/format.js';
 import { Icon } from './Icon.jsx';
 
 // Moves an indicator element under the child marked data-active="true".
+// The transition is switched on only after the indicator has been placed once. A control that
+// is first laid out later (inside a dialog that opens later, a hidden pane) is placed then,
+// without sliding in from the left edge on its own after the dialog has opened.
+// The element's own class says whether that happened (not a ref): a ref survives an unmount
+// and remount (React StrictMode does this on every mount in development), while the pending
+// frame that would have switched the transition on doesn't, and the slide was lost for good.
 function useSlidingIndicator(containerRef, activeKey) {
   const indicatorRef = useRef(null);
+  const frame = useRef(0);
   useLayoutEffect(() => {
     const container = containerRef.current;
     const indicator = indicatorRef.current;
@@ -16,17 +23,17 @@ function useSlidingIndicator(containerRef, activeKey) {
       indicator.style.setProperty('--x', `${active.offsetLeft}px`);
       indicator.style.setProperty('--w', `${active.offsetWidth}px`);
       indicator.style.setProperty('--s', String(active.offsetWidth / 100));
+      if (indicator.classList.contains('is-ready') || frame.current) return;
+      frame.current = requestAnimationFrame(() => {
+        frame.current = requestAnimationFrame(() => { frame.current = 0; indicator.classList.add('is-ready'); });
+      });
     };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(container);
     return () => observer.disconnect();
   }, [containerRef, activeKey]);
-  useEffect(() => {
-    // Enable the transition only after the first placement so it doesn't slide in from 0.
-    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => indicatorRef.current?.classList.add('is-ready')); });
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
   return indicatorRef;
 }
 

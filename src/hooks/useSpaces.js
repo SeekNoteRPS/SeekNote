@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Knowledge spaces (collections), persisted locally. The default space has no stored name so
-// its label follows the interface language.
+// Knowledge spaces, persisted locally (id, name, creation time only). Each space has its own
+// queue, index and search history; documents themselves stay in memory (services/library.js).
+// The default space has no stored name so its label follows the interface language.
 const STORAGE_KEY = 'seeknote:spaces';
 const MAX_NAME = 40;
 const DEFAULT_STATE = { spaces: [{ id: 'default', name: null, createdAt: 0 }], active: 'default' };
@@ -26,8 +27,7 @@ export function useSpaces(defaultName) {
   }, [state]);
 
   const labelOf = useCallback((space) => space.name ?? defaultName, [defaultName]);
-  // Each space is one seekdb collection; the name is stable and independent of the label.
-  const collectionOf = useCallback((space) => space.collection ?? (space.id === 'default' ? 'kb_default' : `kb_${space.id.replace(/^s-/, '')}`), []);
+
 
   // Returns { ok: true, name } or { ok: false, error: 'empty' | 'duplicate' | 'tooLong' }.
   // `exceptId` lets a space keep (or re-case) its own name when renaming.
@@ -61,13 +61,13 @@ export function useSpaces(defaultName) {
   const create = useCallback((raw) => {
     const result = validate(raw);
     if (!result.ok) return result;
-    const key = Date.now().toString(36);
-    const space = { id: `s-${key}`, name: result.name, collection: `kb_${key}`, createdAt: Date.now() };
+    // Time plus random suffix: two spaces created within the same millisecond stay distinct.
+    const space = { id: `s-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: result.name, createdAt: Date.now() };
     setState((previous) => ({ spaces: [...previous.spaces, space], active: space.id }));
     return { ok: true, space };
   }, [validate]);
 
   const select = useCallback((id) => setState((previous) => (previous.spaces.some((space) => space.id === id) ? { ...previous, active: id } : previous)), []);
 
-  return { spaces: state.spaces, active: state.active, labelOf, collectionOf, validate, create, rename, remove, select, maxName: MAX_NAME };
+  return { spaces: state.spaces, active: state.active, labelOf, validate, create, rename, remove, select, maxName: MAX_NAME };
 }

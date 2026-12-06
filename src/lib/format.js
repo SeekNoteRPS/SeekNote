@@ -10,6 +10,12 @@ export function formatSize(bytes) {
 export const formatNumber = (value, options) => new Intl.NumberFormat(getLocale(), options).format(value);
 
 export const cx = (...names) => names.filter(Boolean).join(' ');
+// "Report.final.PDF" → "PDF" (shown as a short format tag)
+export const fileExtension = (name) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? '').toUpperCase();
+// For the small file badges: up to five letters in full (IPYNB), longer ones cut to four (MARK).
+export const badgeExtension = (name) => { const ext = fileExtension(name); return ext.length <= 5 ? ext : ext.slice(0, 4); };
+// Locale list: "a、b、c" in Chinese, "a, b, c" in English.
+export const formatList = (items) => items.map(String).join(getLocale() === 'en' ? ', ' : '、');
 
 export const prefersReducedMotion = () => document.documentElement.dataset.motion === 'reduce';
 

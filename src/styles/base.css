@@ -3,13 +3,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html {
-  scrollbar-gutter: stable;
-  background: var(--bg);
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
 html.has-modal {
   overflow: hidden;
 }
@@ -194,44 +187,9 @@ dt {
 }
 
 /* ---------- Scrollbars ----------
-   Page bar: Chromium honours ::-webkit-scrollbar only when scrollbar-width/-color are unset,
-   so those are applied only where the pseudo-elements aren't supported (Firefox).
-   No arrow buttons; scrollbar-gutter: stable keeps the layout from shifting. */
+   The page itself has no scrollbar. Scroll regions use components/ScrollArea.jsx. */
 html::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-  background: transparent;
-}
-
-html::-webkit-scrollbar-button {
   display: none;
-  width: 0;
-  height: 0;
-}
-
-html::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-html::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 99px;
-  background: var(--scroll-thumb) padding-box;
-}
-
-html::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover) padding-box;
-}
-
-html::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: var(--scroll-thumb) transparent;
-  }
 }
 
 /* Inner regions use components/ScrollArea.jsx: native bar hidden, overlay thumb on top. */
@@ -279,8 +237,10 @@ html::-webkit-scrollbar-corner {
 }
 
 .reveal {
-  animation: fade-up var(--dur-5) var(--ease-decelerate) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+  /* Entrance after a reload: each part fades in and rises 6px, in reading order (40ms apart).
+     Transform + opacity only, so it stays on the compositor. */
+  animation: enter 320ms cubic-bezier(.2, .8, .2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 
 /* Theme switch: circular reveal from the clicked control (see appearance-store.js) */
@@ -366,5 +326,40 @@ html::-webkit-scrollbar-corner {
     display: none;
     width: 0;
     height: 0;
+  }
+}
+
+html {
+  /* The page never scrolls (see shell.css): no reserved scrollbar gutter, so dialogs, their
+     backdrop and the reader cover the full window width. */
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* ---------- Line breaking per language ----------
+   Chinese: break between characters but never before closing punctuation (line-break:
+   strict, set on body). English: hyphenate long words in running text; never break inside
+   short labels, counts and buttons. */
+:lang(en) p,
+:lang(en) li,
+:lang(en) dd {
+  hyphens: auto;
+}
+.badge,
+.chip,
+.button,
+.text-button,
+.tab-count,
+.relevance,
+.page-badge {
+  white-space: nowrap;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
   }
 }
