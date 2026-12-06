@@ -15,9 +15,11 @@ export async function parseDoc(buffer) {
   if (!sections.length) throw Object.assign(new Error('No body text in DOC'), { code: 'empty_document' });
   return { sections };
 }
-export function docMiddleware(req, res, next = () => {}) {
+export function docMiddleware(req, res, next = () => { }) {
   if (req.url?.split('?')[0] !== '/api/parse-doc') return next();
   const answer = (status, value) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); };
+  // GET is a health check: the page marks .doc unavailable when this endpoint doesn't answer.
+  if (req.method === 'GET') return answer(200, { ok: true, formats: ['.doc'] });
   if (req.method !== 'POST') return answer(405, { code: 'parse_failed', message: 'POST required' });
   if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return answer(403, { code: 'parse_failed', message: 'Same-origin requests only' });
   let size = 0; const parts = []; let rejected = false;

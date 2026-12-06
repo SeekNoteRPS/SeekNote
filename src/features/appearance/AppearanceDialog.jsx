@@ -1,4 +1,5 @@
 import { Dialog, DialogHeader } from '../../components/Dialog.jsx';
+import { ScrollArea } from '../../components/ScrollArea.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { SegmentedRadio } from '../../components/Tabs.jsx';
 import { t } from '../../i18n/index.js';
@@ -19,7 +20,7 @@ export function AppearanceDialog({ open, onClose }) {
   return (
     <Dialog open={open} onClose={onClose} titleId="appearance-title" className="dialog--appearance">
       <DialogHeader id="appearance-title" icon="palette" title={t('appearance.title')} closeLabel={t('appearance.close')} onClose={onClose} />
-      <form className="dialog-body appearance-form" onSubmit={(event) => event.preventDefault()}>
+      <ScrollArea as="form" className="dialog-scroll" viewportClassName="dialog-body appearance-form" onSubmit={(event) => event.preventDefault()}>
         <fieldset className="setting">
           <legend>{t('appearance.mode')}</legend>
           <div className="mode-options">
@@ -59,7 +60,7 @@ export function AppearanceDialog({ open, onClose }) {
             ]}
           />
         </fieldset>
-      </form>
+      </ScrollArea>
       <div className="dialog-footer">
         <button className="button button--secondary reset-appearance" type="button" onClick={(event) => reset(originOf(event.currentTarget))}>{t('appearance.reset')}</button>
         <button className="button button--primary" type="button" onClick={onClose}>{t('appearance.done')}</button>

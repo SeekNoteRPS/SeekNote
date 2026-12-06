@@ -13,5 +13,5 @@ async function collect(dir) {
 }
 await collect('node_modules');
 await writeFile('THIRD_PARTY/dependencies.json', JSON.stringify(entries.sort((a,b) => a.name.localeCompare(b.name)), null, 2));
-await writeFile('THIRD_PARTY_NOTICES.md', '# Third party notices\n\nThe original E5 model notices remain in model/multilingual-e5-small/ and THIRD_PARTY/. Runtime and parser dependency license files are in THIRD_PARTY/<package>/.\n\n' + entries.map((x) => `- ${x.name} ${x.version}: ${x.license}`).join('\n') + '\n');
+await writeFile('THIRD_PARTY_NOTICES.md', '# Third party notices\n\nModel notices are included with the GTE model files. In the source tree they are under model/, and in the standalone application they are under models/. Runtime and parser dependency license files are in THIRD_PARTY/<package>/.\n\n' + entries.map((x) => `- ${x.name} ${x.version}: ${x.license}`).join('\n') + '\n');
 console.log('Collected notices for', entries.length, 'packages');

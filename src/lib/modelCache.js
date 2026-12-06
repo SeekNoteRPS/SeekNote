@@ -3,12 +3,17 @@ import { modelConfig } from '../config/model.js';
 // Model files: downloaded once into Cache Storage, then read from there on every later load.
 // Nothing is fetched again unless the user removes the cache. Persistent storage can be
 // requested so the browser doesn't evict the files under storage pressure.
-const CACHE_NAME = 'seeknote-models-v1';
-const BASE = `/models/${modelConfig.id}/`;
+const CACHE_NAME = 'seeknote-models-v2';
+// Every precision covers both models (embedding + reranker); each model has its own tokenizer
+// and config, shared between that model's precisions.
+const MODEL_IDS = [modelConfig.embedding.id, modelConfig.reranker.id];
 const SHARED = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json'];
 const WEIGHTS = Object.fromEntries(modelConfig.weights.map(({ precision, file }) => [precision, `onnx/${file}`]));
+const sharedFor = (id) => SHARED.map((path) => `/models/${id}/${path}`);
+const weightFor = (id, precision) => `/models/${id}/${WEIGHTS[precision]}`;
 
-export const filesFor = (precision) => [...SHARED, WEIGHTS[precision]].map((path) => BASE + path);
+// `models` narrows the list, e.g. filesFor('INT8', ['gte-multilingual-base']).
+export const filesFor = (precision, models = MODEL_IDS) => models.flatMap((id) => [...sharedFor(id), weightFor(id, precision)]);
 
 const supported = () => typeof caches !== 'undefined';
 
@@ -82,7 +87,7 @@ export function createModelCache(cache, { splitAt = 256 * 1024 ** 2, partSize = 
       }
 
       try {
-        for (;;) {
+        for (; ;) {
           const { value, done } = await reader.read();
           if (done) break;
           if (received + value.length > size) throw new Error('Model response exceeds its declared length');
@@ -99,7 +104,7 @@ export function createModelCache(cache, { splitAt = 256 * 1024 ** 2, partSize = 
         if (received !== size) throw new Error('Model response did not reach its declared length');
         await cache.put(manifestKey(url), new Response(JSON.stringify({ id, count, headers: [...response.headers] })));
       } catch (error) {
-        await reader.cancel(error).catch(() => {});
+        await reader.cancel(error).catch(() => { });
         await deleteParts(url, { id, count });
         throw error;
       } finally {
@@ -120,10 +125,10 @@ export function createModelCache(cache, { splitAt = 256 * 1024 ** 2, partSize = 
 }
 
 // { complete, bytes, files: [{ url, cached, bytes }] }
-export async function cacheStatus(precision) {
+export async function cacheStatus(precision, models) {
   if (!supported()) return { complete: false, bytes: 0, files: [] };
   const cache = await openModelCache();
-  const files = await Promise.all(filesFor(precision).map(async (url) => {
+  const files = await Promise.all(filesFor(precision, models).map(async (url) => {
     const hit = await cache.match(url);
     return { url, cached: Boolean(hit), bytes: Number(hit?.headers.get('content-length')) || 0 };
   }));
@@ -131,9 +136,9 @@ export async function cacheStatus(precision) {
 }
 
 // Streams every missing file into the cache. Progress counts real bytes received.
-export async function downloadModel(precision, { signal, onProgress } = {}) {
+export async function downloadModel(precision, { signal, onProgress, models } = {}) {
   const cache = await openModelCache();
-  const urls = filesFor(precision);
+  const urls = filesFor(precision, models);
   const sizes = await Promise.all(urls.map(async (url) => {
     const response = await fetch(url, { method: 'HEAD', signal, cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
@@ -168,10 +173,10 @@ export async function downloadModel(precision, { signal, onProgress } = {}) {
 
 // Reads every file of the selected weights from the cache (what a session start costs once
 // the files are local). Returns the bytes read; the caller times it.
-export async function readFromCache(precision) {
+export async function readFromCache(precision, models) {
   const cache = await openModelCache();
   let bytes = 0;
-  for (const url of filesFor(precision)) {
+  for (const url of filesFor(precision, models)) {
     const hit = await cache.match(url);
     if (!hit) throw new Error(`Not cached: ${url}`);
     for await (const part of hit.body) bytes += part.byteLength;
@@ -185,11 +190,33 @@ export async function readFromCache(precision) {
 export async function removeModel(precision) {
   if (!supported()) return;
   const cache = await openModelCache();
-  await cache.delete(BASE + WEIGHTS[precision]);
-  const others = await Promise.all(Object.entries(WEIGHTS)
-    .filter(([other]) => other !== precision)
-    .map(([, path]) => cache.match(BASE + path)));
-  if (!others.some(Boolean)) await Promise.all(SHARED.map((path) => cache.delete(BASE + path)));
+  for (const id of MODEL_IDS) {
+    await cache.delete(weightFor(id, precision));
+    const others = await Promise.all(Object.keys(WEIGHTS).filter((other) => other !== precision).map((other) => cache.match(weightFor(id, other))));
+    if (!others.some(Boolean)) await Promise.all(sharedFor(id).map((url) => cache.delete(url)));
+  }
+}
+// Files served by the local SeekNote server (./model at /models/, filled by
+// `npm run models:download` or shipped with the release). When they are all there, the models
+// load straight from it: nothing has to be copied into browser storage first.
+export async function serverStatus(precision, models) {
+  const files = await Promise.all(filesFor(precision, models).map(async (url) => {
+    try {
+      const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      return { url, ok: response.ok, bytes: Number(response.headers.get('content-length')) || 0 };
+    } catch {
+      return { url, ok: false, bytes: 0 };
+    }
+  }));
+  return { complete: files.every((file) => file.ok), bytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
+}
+
+// Earlier SeekNote versions copied models into Cache Storage (E5, cache "v1"); free that space.
+export async function removeLegacyCaches() {
+  if (!supported()) return;
+  for (const name of await caches.keys()) {
+    if (name.startsWith('seeknote-models-') && name !== CACHE_NAME) await caches.delete(name);
+  }
 }
 
 export async function storageInfo() {

@@ -8,3 +8,14 @@ public/runtime/
 test-results/
 playwright-report/
 release-build/
+
+.codex/
+.vscode/
+.seeknote-data/
+ai-tests/results/
+ai-tests/tools/
+http-config.local.json
+.env
+.env.*
+!.env.example
+.dev.vars

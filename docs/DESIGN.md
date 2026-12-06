@@ -1,67 +1,90 @@
 # SeekNote 系统设计说明
 
-版本 2026-11-28。组号与成员待填写。本文对应当前代码和验证记录。
+组号与成员待填写。本文对应当前代码与验证记录。
 
-## 1 需求与范围
+## 1 范围
 
-单一入口自动解析 TXT、Markdown、PDF、DOC/DOCX、PPTX、XLSX，再执行本机 E5 向量化、知识空间内检索及来源核对。保留原页面暖白背景、灰绿主题、中英文和深浅色。索引仅在页面内存，刷新后重新导入；模型文件可缓存。
+单一入口解析 TXT、Markdown、PDF、DOC/DOCX、PPTX、XLSX，在本机建立可持久化的混合检索索引，并能回到原文核对出处。全部运行在浏览器的后台 Worker 和本机 SQLite 中，不调用任何在线服务。未接入 seekdb、OCR、生成式回答、登录和云存储。旧版 PPT/XLS 暂缓。独立 MCP 插件位于 [plugins/](../plugins/README.md)，使用 Node.js、本地 GTE INT8 与独立 SQLite 索引。
 
-未接入 seekdb、生成式回答、OCR、登录、云存储和特定 MCP/GPT 宿主协议。可复用浏览器插件 SDK 已另外实现，见 plugins/seeknote-sdk。旧版 PPT/XLS 暂缓。DOC 正文由同源本机服务解析，不上传外部服务器。
+## 2 架构与职责
 
-## 2 参考项目与架构
+前端（页面主线程）只负责显示和交互；后端（引擎 Worker）负责一切解析、推理和存储。两边只通过 `services/engine.js` 的消息请求通信，页面不加载任何解析器或模型代码。
 
-SortAI 仓库为用户指定的 http://csgitlab.whu.edu.cn/sortai/sortai.git，真实参考提交 a3f738174577ac6d9587c1bf462439bf26674bb9。参考 document-parser-worker/src/extractors.js 中的 PDF 逐页、DOCX 正文和表格、XLSX 工作表流程，采用 SeekNote 本机实现，不复制 SortAI 云端模型网关、数据库与对象存储。
+| 层 | 模块 | 职责 |
+| --- | --- | --- |
+| 前端：界面 | features/*、App.jsx、components/* | 导入区、进度、检索、文档库、阅读器的布局与动画；把用户操作转成请求 |
+| 前端：页面服务 | services/engine.js | 消息客户端：1 个引擎 Worker、1 个精排 Worker、最多 3 个解析 Worker；Worker 不可用时在页面内运行同一实现 |
+| | services/ingestion.js | 全部空间共用的两段式队列（并行解析，单路编码），只保存状态，不做解析 |
+| | services/library.js | 文档元数据在页面的只读镜像，启动时从引擎加载 |
+| | hooks/useConnectors.js | 向引擎请求可导入的格式清单（扩展名、大小上限），不加载解析器 |
+| 后端：Worker 运行时 | services/engineRuntime.js | parse / embed / search / rerank / documents / outline / file / previewSections / formats / align |
+| | services/store.js | SQLite 表结构、迁移、单事务写入、向量扫描、FTS5 检索 |
+| 后端：核心 | core/*（device、embedding、structure、hierarchy、retrieval、vectors、pdf、office、registry） | 硬件路由、模型会话、版面单元、父子切片、检索漏斗、格式解析 |
+| 共享配置 | config/model.js、config/formats.js | 模型参数、代码语言表；纯数据，两端都可引用 |
 
-数据流：文件队列 → ConnectorRegistry 匹配 → sections 和 source → token 感知分块 → passage 前缀 E5 编码 → 整篇原子入库 → query 前缀编码 → 当前空间余弦排序 → 前三片段与来源展示。
+阅读器中 Excel 与 PowerPoint 的预览数据由引擎从存储的原件解析后返回（previewSections），页面只排版单元格和幻灯片；PDF、Word、代码由页面用渲染库直接显示原件字节。
 
-UI 依赖 useKnowledge 调度层，调度层依赖核心注册、分块、索引和推理。Markdown 扩展仅使用公开 Connector v1，不导入宿主内部模块。DOC 的本机服务随 Vite 和正式发行启动器提供。
+页面通过 COOP/COEP 实现跨源隔离（dev、preview、发行启动器都会发送这两个头），ONNX Runtime 因此可以使用多线程 WASM。
 
-## 3 接口与来源契约
+## 3 阶段一：启动与推理调度
 
-Connector 包含 id、apiVersion=1、extensions 与 extract({fileName,bytes})，返回 {sections:[{sectionPath:string[],text:string,source?:object}]}。source 可选，兼容既有 TXT/Markdown。
+- **硬件路由**：首屏渲染前最多等 50 ms 做硬件探测；冷启动时 WebGPU 适配器可能更慢，此时先用上次的结果，探测完成后再更新。`navigator.gpu.requestAdapter()` 成功，且 `adapter.features.has('shader-f16')` 为真时，自动模式选 FP16（WebGPU），否则选 INT8（WASM）。手动选择 FP16 但没有可用 GPU 时，改用 INT8 并提示。原生 CUDA、DirectML、CoreML 在网页中不适用。
+- **模型生命周期**：权重在本机时，入场动画结束后（约 1.1 秒）两个模型并行预加载：嵌入模型 gte-multilingual-base 在引擎 Worker 中常驻；精排模型 gte-multilingual-reranker-base 在单独的精排 Worker 中，连续 30 分钟没有搜索后释放。两者互不排队。导入过程中的查询向量在两批编码之间插入执行，不等整篇文档。
+- **预热与熔断**：每个新会话先用 `测试 test テスト тест` 做一次预热推理。输出出现 NaN 或报错时，销毁该会话；若是 FP16，则本次运行改用 INT8 并提示。
 
-PDF 使用 {kind:'pdf',page}；DOCX 使用 paragraph 或 table、row；DOC 使用提取正文 paragraph；PPTX 使用 slide；XLSX 使用 sheet、range、row。warning 保存公式缓存缺失或图片未识别提示。分块、索引和搜索原样传递来源，不将字数偏移冒充物理页码。
+## 4 阶段二：解析与父子切片
 
-indexFile 接收 file、spaceId、registry、embedder、store、onStage、onProgress。阶段依次为 read、parse、model、embed、write、refresh；进度包括 chunks、processed、saved。只有整篇提交后 saved 才增加。queryKnowledge 使用 query 前缀真实 E5 向量，在指定空间中按余弦排序，返回文件名、章节、source、text、score。分数不是置信度。
+- **解析**：各格式先解析为带层级路径的块。PDF 按物理页读取文字层，把文本行合并成段落，并保存页码和归一化坐标框 `bbox [x1, y1, x2, y2]`（0–1，原点在左上）；字号明显大于正文且较短的行识别为一级或二级标题。
+- **原子块**：DOCX/PPTX 同一表格的各行合并为一张完整的 Markdown 表格。代码块、`$$` 公式块、Markdown 表格和 XLSX 数据行都标记为原子单元，切片时不会被切断。
+- **父段落**：沿一级、二级标题边界切分，每段不超过 1024 token；超长段落先按句切开。父段落是展示给读者的单元。
+- **子切片**：在父段落内部，按段落和句号边界切成 200–256 token，相邻子切片重叠 30 token，遇到物理分页时强制切开，保证页码和坐标准确。token 数由 gte 分词器计算，在解析 Worker 中完成。
+- **面包屑**：每个子切片保存 `clean_content`（展示用）和 `indexed_text = [文档名 → 一级标题 → 二级标题] 正文`（编码和全文索引用）。
 
-## 4 文档解析
+## 5 阶段三：编码与落盘
 
-PDF 使用 pdfjs-dist 按物理页读取文字层，检查图像绘制操作。无文字扫描页需要 OCR，拒绝整篇入库并提示页码；文字图片共存时返回文字并提示图片未识别。加密、损坏、无正文明确失败。当前没有 OCR。
+- **编码**：`indexed_text` 按批送入嵌入模型（GPU 每批 32 条，CPU 每批 8 条），不加任何前缀。取 CLS 向量的前 384 维后重新做 L2 归一化，点积即余弦相似度；每条向量 1.5 KB。
+- **SQLite 落盘**：数据库通过 opfs-sahpool VFS 保存在 OPFS 中，一篇文档在一个事务内写完，失败则整篇回滚。正文与向量分表存放，推理精度只决定向量写在哪一组，不会改动或使正文失效：
+  - `meta`：schema_version、embedding_model；
+  - `documents`：文档 ID、空间、SHA-256、大小、格式、统计信息与元数据（不含精度）；
+  - `parent_chunks`、`child_chunks`：父段落与子切片的正文、面包屑、出处；
+  - `embeddings`：主键 (child, model, precision)，384 维 Float32 BLOB。FP16 与 INT8 两组向量并存，只随文档一起新增或删除，切换精度永不覆盖另一组；
+  - `child_fts_cjk`：FTS5 trigram，用于中日韩文本；`child_fts_en`：FTS5 porter + unicode61，用于欧洲语言；
+  - `files`：原文件字节，供阅读器使用。
+  旧版（版本 1）把向量存在 child_chunks 里，打开时自动迁移到 embeddings，向量不丢失。
+- **去重**：同名同内容、改名的同内容，在同一空间内都直接标为重复，不做任何模型推理。
+- **精度对齐**：切换精度后，检索读取当前精度的向量组；还没有这一组的文档暂时使用同一模型另一精度的向量（同一网络，分数可比），不会报错。Worker 在空闲时（1.5 秒内没有其他请求）逐篇补齐缺少的向量组，有前台请求时让出。
 
-DOCX 使用 fflate 和 fast-xml-parser，按正文顺序提取段落、Heading/outlineLvl 标题、表格。表格每行重复表头与章节，保存表号和行号。只提供逻辑位置，不推断物理分页。
+## 6 阶段四：四级漏斗检索
 
-DOC 使用 word-extractor 的二进制 Word 解析能力，校验 OLE 签名及 FIB 加密标志。同源 /api/parse-doc 接收字节，不执行宏、外部链接或公式，不落临时文件。真实 Microsoft Word 97–2003 和加密样例已验证，不用改后缀的 DOCX 充当 DOC。旧版表格网格、物理页码和复杂版式不在本期承诺中。
+1. 查询只压缩多余空白，保留大小写和符号，编码后取前 384 维并归一化。
+2. 向量路和 BM25 词法路各取 Top-20。CJK 连续 3 字及以上走 trigram 索引，较短的走子串匹配；拉丁词和数字走 porter 索引。
+3. RRF 融合：`score = Σ 1/(60 + rank)`，某一路未命中则该项记 0，取综合 Top-15，其中前 10 条进入精排。融合结果在几十毫秒内先显示。
+4. 精排 Worker 的交叉编码器为 10 对候选打分（每对最多 320 token）并经过 Sigmoid，过滤低于 0.35 的结果，保留 Top-5，原地重排已显示的结果。都低于阈值时显示最接近的 3 条（不低于 0.1）并提示。精排模型不可用时按融合排名显示，并给出提示。相同查询的结果在索引变化前直接复用。
 
-PPTX 按 presentation.xml 与关系文件定义的顺序处理，读取标题、文本段落及文本表格，保存幻灯片编号。不对图片、SmartArt 视觉内容做 OCR。
+各步耗时写入性能日志：query.lexical、query.embed、db.search、query.fused、query.rerank、query.total。
 
-XLSX 按 workbook 和关系文件遍历工作表，读取共享字符串、内联字符串、数值和布尔值，保留地址、范围、数据行。公式仅使用已保存结果，缺少缓存明确标注，不伪造运算。首个含多个非空值的行作为单层表头；合并和复杂多级表头以单元格回查。
+## 7 阶段五：结果与交互
 
-TXT/Markdown 限 2 MiB，PDF/Office 限 20 MiB；Office 展开总量 64 MiB、单项 16 MiB，PDF 500 页。上限根据真实 4.9 MB 课件实测调整，仍有资源防护。
+- **父段落合并**：命中的子切片还原到所在父段落；同一父段落的多个命中合并成一张卡片，各处命中句分别高亮。
+- **渐进响应**：每输入一个字符立即执行 FTS5 检索，先显示"关键词匹配"结果；停顿 100 ms（或按回车）后运行完整漏斗，先显示融合结果，精排完成后原地重排，并标注"语义高度匹配 / 相关 / 可能相关"。
+- **阅读器**：全屏，只显示原文渲染，不提供提取文本视图。顶栏为文件名、出处和页码栏（上一页、页码输入跳转、下一页；手机上浮在底部）。PDF 用 pdf.js 逐页竖向渲染并按 bbox 绘制高亮；DOCX 用 docx-preview 按页排版并标出命中段落或表格行；XLSX 为带列号、行号和工作表标签的表格；PPTX 为 16:9 幻灯片；Markdown、TXT 和源代码为带行号、语法着色的源码视图。所有格式统一 880 px 列宽和页面样式，打开即定位到命中处。旧版 DOC 没有渲染，按一页显示其正文。
+- **页面布局**：页面本身不滚动，侧栏和内容区是两个独立滚动区；电脑端侧栏可收起，手机端为抽屉。所有滚动区使用覆盖式细滚动条。所有提示统一为内容区顶部居中的通知（普通 / 成功 / 警告 / 错误，持续性问题保留到解决）。弹窗共用一条 Web Animations 开合曲线，内容绘制后才开始。手机端为独立布局：导入区只保留选择文件、队列和精简进度。
+- **导入区**：三栏固定高度，队列每行固定三行（文件名、状态、进度或失败原因），状态文字变化不改变高度。
 
-## 5 事务与隔离
+## 8 验证
 
-文档 ID 由原文件名与字节 SHA-256 组成，同名同内容重试不重复计数，同名异内容视为不同文档。解析、分块或任何推理失败，整篇不入库，文件及错误保留供重试。查询只遍历当前空间和当前精度对应的 KnowledgeStore。
+- `npm test`：62 项 Node 测试，涵盖：
+  - 路由与回退、Matryoshka 截取归一化、原子块、父子切片尺寸与重叠、PDF 框合并；
+  - SQLite 事务回滚、去重、FTS5 trigram/porter、精度对齐，RRF 公式、精排阈值与卡片合并；
+  - 两段式队列（并行解析、追加并入、取消、删除空间）；
+  - 原有格式与事务测试。
+- `npm run test:e2e [INT8|FP16]`：真实页面中解析 5 种格式、跨语言命中 PDF 第 2 页、表格值、XLSX 行、关键词优先显示、阅读器 bbox 高亮、刷新后仍可检索；耗时写入 results/gte-e2e-*.json。
+- `ux.mjs`、`ui.mjs`、`browser.mjs`：固定尺寸、并行解析峰值、滚动接力、混合批次与重试、空间隔离、窄屏与深浅色、INT8/FP16 真实模型解析校验。
+- **实测（Edge，RTX 40 系 WebGPU / 同机 CPU 4 线程，发行版）**：
+  - FP16：5 个样例文件约 6.8 秒入库，预热后检索 82–126 ms；
+  - INT8：约 4.8 秒入库，检索约 0.6 秒；
+  - 首次检索或刷新后首次检索要加载模型，需要 2.5–4 秒。
 
-任务启动时捕获空间与精度；删除空间保留 tombstone，阻止晚到提交和状态事件。删除时同步清理三精度索引、任务、队列与历史。搜索版本号阻止旧请求覆盖当前页面，历史也按空间和精度分组。
+## 9 SortAI 参考
 
-每完成实际片段编码后让出事件循环。解析和模型准备使用不确定进度，权重下载按实际字节反馈，编码展示已完成块数，提交后才更新文档数。单片段从 0 到 100 是实际进度，不用假百分比填充。
-
-## 6 交互与可访问性
-
-正常 WASM 状态集中在运行环境，不再在主画布插入警告横幅。短提示保留顶层 popover，文件失败原因留在队列并说明可重试。
-
-原文预览将 open 和 source 分开，退场期间保留标题、正文、尺寸和滚动位置，动画结束再清空。桌面淡出不缩放，减少动态效果直接关闭。Dialog 保存触发按钮并恢复焦点，快速重开会清理旧回调。关闭按钮、Esc、遮罩都有自动化复验。
-
-窄屏按导入、进度、文档库纵向排列；长文件名、错误和英文文案换行。覆盖 390px、1440px、深浅色、中英文、正常及减少动效，截图等待过渡结束。
-
-## 7 验证与发布
-
-全部 AI 测试和材料位于 ai-tests。迁移此前 Git 中的核心与缓存基线，按新格式更新清单断言。固定向量测试只验证事务和隔离；浏览器测试另外加载 INT8、FP16、FP32 三档真实 E5，不用模拟结果代替模型验收。
-
-PDF 第 2 页、DOC 唯一句、DOCX 表格第 2 行、PPTX 第 3 张及 XLSX 指定工作表范围均有真实模型检索记录。覆盖扫描、混合、加密和损坏文件、原子性、重试、去重、删除期间推理、多块中间计数和独立 Markdown。
-
-红绿记录故意将 DOCX 表格行号加一，测试失败，恢复后通过。CI 接入 npm test；尚未推送和触发 GitLab 远程流水线，不伪造远程成功。成员贡献、真人互审和界面授权需实际参与者确认。
-
-发行物由 npm run build 与 npm run release 生成，内含模型、WASM、Markdown、前端和已打包 DOC 服务，仅监听 127.0.0.1。SHA-256、Commit、Tag 与独立制品复验见 release/RELEASE.md。
-
-SortAI 参考细节：chunking.js 在分页和标题边界切分并为表格行重复表头；embeddings.js 校验批次数量、维度与有限值；index.js 先暂存向量与 generation，再校验完整性后发布。SeekNote 采用等价的来源保留和完整提交原则，但使用 384 维 E5 而非其 1024 维云端 BGE-M3，并保留 token 预算分块。
+参考仓库 ../sortai，提交 a3f738174577ac6d9587c1bf462439bf26674bb9：逐页 PDF、DOCX 正文与表格、XLSX 工作表的提取思路，表格行重复表头，向量批次校验，以及"先暂存、校验后再发布"的提交原则。SeekNote 不引入其云端数据库、模型网关和对象存储。

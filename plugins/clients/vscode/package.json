@@ -1,0 +1,51 @@
+{
+  "name": "seeknote-upload",
+  "displayName": "SeekNote Upload",
+  "description": "Select documents in VS Code and upload them to your SeekNote MCP service.",
+  "version": "0.1.0",
+  "publisher": "seeknote",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "seeknote.configureServer",
+        "title": "SeekNote: 配置 MCP 服务"
+      },
+      {
+        "command": "seeknote.setAccessToken",
+        "title": "SeekNote: 设置上传令牌"
+      },
+      {
+        "command": "seeknote.selectDocuments",
+        "title": "SeekNote: 选择文档"
+      }
+    ],
+    "configuration": {
+      "title": "SeekNote",
+      "properties": {
+        "seeknote.mcpUrl": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "The canonical HTTPS /mcp URL of the SeekNote service."
+        },
+        "seeknote.spaceId": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Optional authorized space. Leave blank to use the account's default space."
+        }
+      }
+    }
+  }
+}

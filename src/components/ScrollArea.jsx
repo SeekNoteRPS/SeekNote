@@ -37,7 +37,8 @@ export function ScrollArea({ as: Tag = 'div', className, viewportClassName, view
       wrapper.dataset.overflow = String(overflow);
       wrapper.dataset.above = String(overflow && scrollTop > 1);
       wrapper.dataset.below = String(overflow && scrollTop < range - 1);
-      if (!overflow) return;
+      // Nothing to scroll any more (content removed or shrunk): the thumb goes away entirely.
+      if (!overflow) { thumb.style.height = '0px'; return; }
       const track = clientHeight - INSET * 2;
       const size = Math.max(28, (track * clientHeight) / scrollHeight);
       metrics.current = { track, size, range };
@@ -54,9 +55,21 @@ export function ScrollArea({ as: Tag = 'div', className, viewportClassName, view
 
     viewport.addEventListener('scroll', onScroll, { passive: true });
     viewport.addEventListener('input', schedule);
+    // The viewport's own size and its children's: content that grows or shrinks in place (an
+    // excerpt opening, a warning list) changes the overflow without any node being added.
     const resize = new ResizeObserver(schedule);
     resize.observe(viewport);
-    const mutations = new MutationObserver(schedule);
+    let watched = [];
+    const watchChildren = () => {
+      for (const child of watched) resize.unobserve(child);
+      watched = [...viewport.children];
+      for (const child of watched) resize.observe(child);
+    };
+    watchChildren();
+    const mutations = new MutationObserver((records) => {
+      if (records.some((record) => record.type === 'childList' && record.target === viewport)) watchChildren();
+      schedule();
+    });
     mutations.observe(viewport, { childList: true, subtree: true, characterData: true });
     update();
     return () => {

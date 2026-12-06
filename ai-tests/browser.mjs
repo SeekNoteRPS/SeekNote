@@ -14,7 +14,7 @@ page.on('console', (msg) => { if (msg.text().startsWith('[verification]')) conso
 try {
  await page.goto(origin); await page.evaluate(() => localStorage.setItem('seeknote:locale', 'zh-CN'));await page.reload();
  await page.locator('input[type=file]').waitFor({ state: 'attached' });
- await page.waitForFunction(() => !document.querySelector('input[type=file]').disabled);
+ await page.waitForFunction(() => document.querySelector('input[type=file]') && !document.querySelector('input[type=file]').disabled);
  await page.screenshot({ path: `${output}/desktop-empty.png`, fullPage: true });
  const names = ['two-pages.pdf', 'budget.docx', 'legacy.doc', 'slides.pptx', 'metrics.xlsx', 'sample.txt', 'sample.md', 'long.txt', 'encrypted.pdf', 'scan.pdf', 'mixed.pdf', 'empty.pdf', 'bad.pdf', 'bad.doc'];
  const payloads = await Promise.all(names.map(async (name) => ({ name, bytes: [...await readFile(new URL(`./fixtures/${name}`, import.meta.url))] })));
@@ -38,8 +38,8 @@ try {
    ['metrics.xlsx', 'How many days is lunar retention?', '48271', 'range', 'A2:B2'],
   ];
   const stores = {};
-  for (const precision of ['INT8', 'FP16', 'FP32']) {
-   console.log('[verification] actual E5 precision ' + precision);
+  for (const precision of ['INT8', 'FP16']) {
+   console.log('[verification] actual gte precision ' + precision);
    const store = stores[precision] = new KnowledgeStore(); const found = [];
    await withEmbedder(precision, async (embedder) => {
     for (const [name, question, expected, field, value] of scenarios) {
@@ -85,7 +85,7 @@ try {
  for (const reducedMotion of ['no-preference', 'reduce']) for (const colorScheme of ['light', 'dark']) {
   await page.emulateMedia({ reducedMotion, colorScheme });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => document.querySelector('.content-viewport').scrollTo(0, 0));
   await page.waitForTimeout(650);
   const name = `mobile-${colorScheme}-${reducedMotion}`;
   await page.screenshot({ path: `${output}/${name}.png`, fullPage: true });

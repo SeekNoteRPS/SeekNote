@@ -1,28 +1,29 @@
-import { getDocument, GlobalWorkerOptions, OPS } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, OPS, PDFWorker } from 'pdfjs-dist';
 import workerURL from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { KnowledgeError } from './contracts.js';
+import { extractPdfText } from './pdf-extraction.js';
+export { stripRunningLines } from './pdf-extraction.js';
 GlobalWorkerOptions.workerSrc = workerURL;
-export async function extractPdf(bytes) {
-  if (!new TextDecoder().decode(bytes.slice(0, 1024)).includes('%PDF-')) throw new KnowledgeError('parse_failed', 'Invalid PDF header');
-  let doc; let task;
+// Inside an engine worker pdf.js can't derive its worker URL (it reads window.location). Each
+// document therefore gets its own pdf.js worker, closed with the document: a port shared by
+// several documents is torn down when the first one finishes and the next one never answers.
+const IN_WORKER = typeof window === 'undefined' && typeof Worker !== 'undefined';
+
+export async function extractPdf(bytes, { onProgress } = {}) {
+  let port;
+  let worker;
   try {
-    task = getDocument({ data: bytes.slice(), isEvalSupported: false, useSystemFonts: true });
-    doc = await task.promise;
-    if (doc.numPages > 500) throw new KnowledgeError('file_too_large', 'PDF has more than 500 pages');
-    const sections = []; const unread = [];
-    for (let page = 1; page <= doc.numPages; page++) {
-      const pdfPage = await doc.getPage(page);
-      const content = await pdfPage.getTextContent();
-      const value = content.items.map((item) => item.str + (item.hasEOL ? '\n' : ' ')).join('').trim();
-      const operations = await pdfPage.getOperatorList();
-      const raster = operations.fnArray.some((op) => [OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject].includes(op));
-      if (!value) { if (raster) unread.push(page); continue; }
-      sections.push({ sectionPath: [], text: value, source: { kind: 'pdf', page, ...(raster ? { warning: 'pdf_text_layer_only' } : {}) } });
-    }
-    if (unread.length) throw new KnowledgeError('ocr_required', `Unread image-only pages: ${unread.join(', ')}. OCR is not enabled; nothing indexed.`);
-    return { sections };
-  } catch (error) {
-    if (error instanceof KnowledgeError) throw error;
-    throw new KnowledgeError(error.name === 'PasswordException' ? 'encrypted_document' : 'parse_failed', error.message);
-  } finally { await task?.destroy(); }
+    return await extractPdfText(bytes, {
+      OPS, onProgress,
+      startDocument(options) {
+        if (IN_WORKER) {
+          port = new Worker(workerURL, { type: 'module' });
+          worker = new PDFWorker({ port });
+        }
+        return getDocument(worker ? { ...options, worker } : options);
+      },
+    });
+  } finally {
+    worker?.destroy();
+    port?.terminate();
+  }
 }
