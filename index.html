@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#f6f5f1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="" />
+  <title>SeekNote</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <script>
+    // Resolve saved appearance before first paint (mirrors src/features/appearance/appearance-store.js).
+    (function () {
+      var root = document.documentElement, s = {};
+      try { s = JSON.parse(localStorage.getItem('seeknote:appearance')) || {}; } catch (e) { }
+      var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.dataset.theme = s.mode === 'light' || s.mode === 'dark' ? s.mode : (dark ? 'dark' : 'light');
+      root.dataset.accent = /^(sage|ocean|violet|amber|rose)$/.test(s.accent) ? s.accent : 'sage';
+      root.dataset.motion = s.motion === 'full' || s.motion === 'reduce' ? s.motion : (reduce ? 'reduce' : 'full');
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

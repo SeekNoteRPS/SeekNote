@@ -1,0 +1,250 @@
+{
+  "parserFailures": [
+    {
+      "name": "encrypted.pdf",
+      "code": "encrypted_document"
+    },
+    {
+      "name": "scan.pdf",
+      "code": "ocr_required"
+    },
+    {
+      "name": "mixed.pdf",
+      "code": "ocr_required"
+    },
+    {
+      "name": "empty.pdf",
+      "code": "empty_document"
+    },
+    {
+      "name": "bad.pdf",
+      "code": "parse_failed"
+    },
+    {
+      "name": "bad.doc",
+      "code": "parse_failed"
+    }
+  ],
+  "precisions": [
+    {
+      "precision": "INT8",
+      "hits": [
+        {
+          "fileName": "two-pages.pdf",
+          "source": {
+            "kind": "pdf",
+            "page": 2
+          },
+          "score": 0.8732270668978728,
+          "chunks": 2
+        },
+        {
+          "fileName": "budget.docx",
+          "source": {
+            "kind": "docx",
+            "table": 1,
+            "row": 2
+          },
+          "score": 0.9032434633471097,
+          "chunks": 4
+        },
+        {
+          "fileName": "legacy.doc",
+          "source": {
+            "kind": "doc",
+            "paragraph": 2
+          },
+          "score": 0.8570156492604245,
+          "chunks": 2
+        },
+        {
+          "fileName": "slides.pptx",
+          "source": {
+            "kind": "pptx",
+            "slide": 3
+          },
+          "score": 0.9125343017374683,
+          "chunks": 3
+        },
+        {
+          "fileName": "metrics.xlsx",
+          "source": {
+            "kind": "xlsx",
+            "sheet": "Archive Metrics",
+            "range": "A2:B2",
+            "row": 2
+          },
+          "score": 0.8824816102821635,
+          "chunks": 3
+        }
+      ]
+    },
+    {
+      "precision": "FP16",
+      "hits": [
+        {
+          "fileName": "two-pages.pdf",
+          "source": {
+            "kind": "pdf",
+            "page": 2
+          },
+          "score": 0.8777247662388317,
+          "chunks": 2
+        },
+        {
+          "fileName": "budget.docx",
+          "source": {
+            "kind": "docx",
+            "table": 1,
+            "row": 2
+          },
+          "score": 0.905471302204778,
+          "chunks": 4
+        },
+        {
+          "fileName": "legacy.doc",
+          "source": {
+            "kind": "doc",
+            "paragraph": 2
+          },
+          "score": 0.8613076890161797,
+          "chunks": 2
+        },
+        {
+          "fileName": "slides.pptx",
+          "source": {
+            "kind": "pptx",
+            "slide": 3
+          },
+          "score": 0.9132643414363181,
+          "chunks": 3
+        },
+        {
+          "fileName": "metrics.xlsx",
+          "source": {
+            "kind": "xlsx",
+            "sheet": "Archive Metrics",
+            "range": "A2:B2",
+            "row": 2
+          },
+          "score": 0.876196818950687,
+          "chunks": 3
+        }
+      ]
+    },
+    {
+      "precision": "FP32",
+      "hits": [
+        {
+          "fileName": "two-pages.pdf",
+          "source": {
+            "kind": "pdf",
+            "page": 2
+          },
+          "score": 0.8776849320683953,
+          "chunks": 2
+        },
+        {
+          "fileName": "budget.docx",
+          "source": {
+            "kind": "docx",
+            "table": 1,
+            "row": 2
+          },
+          "score": 0.9054525384983516,
+          "chunks": 4
+        },
+        {
+          "fileName": "legacy.doc",
+          "source": {
+            "kind": "doc",
+            "paragraph": 2
+          },
+          "score": 0.86131867642856,
+          "chunks": 2
+        },
+        {
+          "fileName": "slides.pptx",
+          "source": {
+            "kind": "pptx",
+            "slide": 3
+          },
+          "score": 0.9132160525393942,
+          "chunks": 3
+        },
+        {
+          "fileName": "metrics.xlsx",
+          "source": {
+            "kind": "xlsx",
+            "sheet": "Archive Metrics",
+            "range": "A2:B2",
+            "row": 2
+          },
+          "score": 0.8761800701618473,
+          "chunks": 3
+        }
+      ]
+    }
+  ],
+  "progress": [
+    {
+      "chunks": 8,
+      "processed": 0,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 1,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 2,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 3,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 4,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 5,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 6,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 7,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 8,
+      "saved": 0
+    },
+    {
+      "chunks": 8,
+      "processed": 8,
+      "saved": 8
+    }
+  ],
+  "dialog": {
+    "width": 745.8583374023438,
+    "height": 201.93682861328125,
+    "retainedOnExit": true,
+    "focusRestored": true,
+    "closeEscBackdrop": true
+  },
+  "pageErrors": [],
+  "completedAt": "2026-11-28T10:47:12.896Z"
+}

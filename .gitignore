@@ -1,0 +1,10 @@
+__pycache__/
+node_modules/
+dist/
+.vite/
+
+model/**/*.onnx
+public/runtime/
+test-results/
+playwright-report/
+release-build/

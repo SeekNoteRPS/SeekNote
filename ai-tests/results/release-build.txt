@@ -1,0 +1,6 @@
+
+> seeknote@0.1.0 release
+> node scripts/release.mjs
+
+Standalone distribution: C:\Users\15021\Documents\ChatGPT\算法\seeknote_work_20261128\project\release-build\SeekNote-0.1.0 
+Files: 111
