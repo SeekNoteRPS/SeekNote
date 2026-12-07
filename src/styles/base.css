@@ -1,0 +1,370 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.has-modal {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--font-body);
+  line-height: 1.6;
+  letter-spacing: .005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* CJK line breaking: strict punctuation rules, never break inside latin words */
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+#app {
+  min-height: 100svh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button,
+a,
+label,
+summary,
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--subtle);
+}
+
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+::selection {
+  background: var(--accent-ring);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  display: block;
+}
+
+/* Focus: no browser default (blue ring / tap flash on mobile). A ring appears only for keyboard focus. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Text inputs draw their own focus treatment on the field or its wrapper */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* Controls and interface chrome are never text: a quick double click on a button, tab or
+   title must not select its label (the browser's default double-click word selection).
+   Content text — log entries, notes, model names, documents — stays selectable. */
+button,
+[role="tab"],
+[role="option"],
+[role="menuitem"],
+label,
+summary,
+.dialog-header,
+.engine-heading,
+.topbar,
+.brand,
+.side-label,
+.intake-head,
+.stage-head,
+.intake-pager,
+.hero-chips {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: none) {
+
+  /* No long-press callout on controls */
+  button,
+  [role="tab"],
+  label {
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Typography: balanced headings, no orphan lines in body copy */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+dt {
+  text-wrap: pretty;
+}
+
+/* Phrase units for CJK copy (see components/Phrases.jsx) */
+.phrase {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.svg-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Scrollbars ----------
+   Page bar: Chromium honours ::-webkit-scrollbar only when scrollbar-width/-color are unset,
+   so those are applied only where the pseudo-elements aren't supported (Firefox).
+   No arrow buttons; scrollbar-gutter: stable keeps the layout from shifting. */
+html::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+
+html::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: var(--scroll-thumb) padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover) padding-box;
+}
+
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+
+/* Inner regions use components/ScrollArea.jsx: native bar hidden, overlay thumb on top. */
+
+/* Hidden but still scrollable (touch, wheel, keyboard). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Shared motion (transform / opacity only) ---------- */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(.97);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: .35;
+  }
+}
+
+.reveal {
+  animation: fade-up var(--dur-5) var(--ease-decelerate) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+}
+
+/* Theme switch: circular reveal from the clicked control (see appearance-store.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-standard);
+}
+
+:root.theme-reveal::view-transition-old(root),
+:root.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Motion preference, resolved to data-motion (system / full / reduce) */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: .01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (forced-colors: active) {
+
+  .view-surface,
+  .island,
+  .fab,
+  .button,
+  .chip,
+  .queued-file,
+  .engine-row,
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+
+  .status-dot,
+  .tab-indicator,
+  .segmented-thumb {
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .sidebar,
+  .topbar,
+  .fab,
+  .search-suggest,
+  .backend-banner,
+  .toast {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .view-surface {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+
+/* Touch screens: no page scrollbar at all (scrolling is by swipe; nothing to reserve) */
+@media (pointer: coarse) {
+  html {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}

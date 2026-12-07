@@ -1,0 +1,358 @@
+{
+  "app": {
+    "title": "SeekNote · Your private local knowledge base",
+    "description": "SeekNote is a local knowledge base: add your own documents and find what you need in plain language.",
+    "brand": "SeekNote",
+    "tagline": "Private, on-device notes",
+    "home": "SeekNote home"
+  },
+  "locale": {
+    "label": "Interface language"
+  },
+  "intake": {
+    "title": "Add & process",
+    "stateDone": "Done",
+    "stateCurrent": "Current step",
+    "queueEmpty": "Added documents queue up here",
+    "startCount": "Process {count}",
+    "steps": {
+      "add": {
+        "title": "Add documents",
+        "short": "Add"
+      },
+      "process": {
+        "title": "Process locally",
+        "short": "Process"
+      },
+      "index": {
+        "title": "Index & search",
+        "short": "Index"
+      }
+    },
+    "pagerLabel": "Processing steps",
+    "modelFirst": "Downloads {precision} · {size} first",
+    "modelLoading": "Downloading model {percent}%"
+  },
+  "workspace": {
+    "navigation": "Sidebar",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "spaces": "Spaces",
+    "defaultName": "My notes",
+    "documentCount": "{count} docs",
+    "create": "New space",
+    "name": "Space name",
+    "namePlaceholder": "e.g. Project files",
+    "createAction": "Create space",
+    "privacy": "On-device",
+    "heroTitle": "Ask anything about your notes",
+    "heroDescription": "Describe what you need. Search locally by meaning and inspect the original source.",
+    "nameHint": "Documents and searches stay separate between spaces.",
+    "nameErrors": {
+      "empty": "Enter a space name.",
+      "duplicate": "A space with this name already exists.",
+      "tooLong": "Use at most {max} characters."
+    },
+    "created": "Created and switched to “{name}”"
+  },
+  "greeting": {
+    "night": "Working late",
+    "morning": "Good morning",
+    "noon": "Good afternoon",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "emptyValue": "—"
+  },
+  "search": {
+    "label": "Search your knowledge base",
+    "placeholder": "Ask a question or type keywords…",
+    "placeholderShort": "Ask or type keywords…",
+    "action": "Search",
+    "recentLabel": "Recent",
+    "suggestedLabel": "From your notes",
+    "hintKey": "to search"
+  },
+  "results": {
+    "regionLabel": "Results and library",
+    "tabsLabel": "Browse",
+    "tab": "Results",
+    "emptyTitle": "Start with a question",
+    "emptyText": "Results are ranked by relevance and show which document and passage they come from.",
+    "pendingTitle": "About “{query}”",
+    "tipMeaningTitle": "By meaning",
+    "tipMeaningText": "Different wording still finds it.",
+    "tipKeywordTitle": "Be specific",
+    "tipKeywordText": "Include terms and names to describe what you need.",
+    "tipSourceTitle": "With sources",
+    "tipSourceText": "Every result quotes the original text.",
+    "noDocsText": "Nothing is searchable yet. Add and process documents above; results are then ranked by relevance.",
+    "noDocsQuery": "This space has nothing searchable yet. Add and process documents above, then ask again."
+  },
+  "documents": {
+    "tab": "Library",
+    "emptyTitle": "No documents yet",
+    "emptyDescription": "Once documents are added and processed, they appear here, ready to search.",
+    "add": "Add documents"
+  },
+  "import": {
+    "paste": "Paste text",
+    "dropTitle": "Drop files here",
+    "dropHint": "or anywhere on the page",
+    "choose": "Choose files",
+    "chooseLabel": "Choose document files",
+    "pasteLabel": "Text to add",
+    "pastePlaceholder": "Paste notes, meeting minutes or an article…",
+    "charCount": "{count} characters",
+    "addToQueue": "Add to queue",
+    "pasteEmpty": "Paste some text first.",
+    "pasteFilename": "pasted-note-{number}.txt",
+    "unsupported": "Skipped {count} files. See the supported formats in the import panel.",
+    "privacy": "Processed on this device, not sent to the cloud",
+    "formatsLoading": "Loading available file formats. Please wait.",
+    "formatsLabel": "Supported formats",
+    "overlayTitle": "Drop to add",
+    "overlayHint": "Supports currently enabled document formats"
+  },
+  "progress": {
+    "description": "{count} document(s) added, waiting to be processed.",
+    "clear": "Clear",
+    "filesLabel": "Queued documents",
+    "fileDetails": "{size}",
+    "removeFile": "Remove {name}",
+    "stagesLabel": "Processing stages",
+    "stages": {
+      "read": "Split",
+      "embed": "Understand",
+      "write": "Store",
+      "refresh": "Index",
+      "parse": "Extracting text",
+      "model": "Preparing local model"
+    },
+    "overall": "Current file embedding",
+    "notStarted": "Not started",
+    "barLabel": "Chunk processing progress",
+    "barValue": "Not started, 0 chunks processed",
+    "identified": "Chunks",
+    "unidentified": "Pending",
+    "processed": "Processed",
+    "saved": "Stored",
+    "entryCount": "{count}",
+    "start": "Process"
+  },
+  "engine": {
+    "open": "Open local engine details",
+    "title": "Local engine",
+    "close": "Close engine details",
+    "model": "Model",
+    "backend": "Backend",
+    "database": "Database",
+    "backendNote": "Inference runs locally with WASM. Auto selects INT8. Each precision has its own index. Reloading clears the indexes.",
+    "quality": "Recall@5",
+    "sizeNote": "Sizes are ONNX weight files, tokenizer excluded.",
+    "tabs": {
+      "overview": "Overview",
+      "models": "Models"
+    },
+    "databaseValue": "In-memory vector index",
+    "statusTitle": "Status"
+  },
+  "backend": {
+    "checking": "Model not initialized",
+    "checkingShort": "Not initialized",
+    "webgpu": "GPU accelerated · WebGPU",
+    "webgpuShort": "WebGPU",
+    "wasm": "Compatibility · WASM",
+    "wasmShort": "WASM",
+    "bannerTitle": "Local WASM engine ready",
+    "reasons": {
+      "unsupported": "This browser doesn't support WebGPU. Processing is slower, but everything still works.",
+      "noAdapter": "No usable GPU was found. Processing is slower, but everything still works.",
+      "forced": "Compatibility mode forced with ?backend=wasm to test the fallback path.",
+      "course": "Processing and search reuse the same local model instance."
+    },
+    "dismiss": "Dismiss"
+  },
+  "appearance": {
+    "open": "Appearance",
+    "toggle": "Toggle light / dark",
+    "title": "Appearance",
+    "close": "Close appearance",
+    "mode": "Mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "accent": "Accent",
+    "accents": {
+      "sage": "Sage",
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose"
+    },
+    "motion": "Motion",
+    "motionSystem": "System",
+    "motionFull": "Full",
+    "motionReduce": "Reduced",
+    "reset": "Reset",
+    "done": "Done"
+  },
+  "units": {
+    "bytes": "B",
+    "kilobytes": "KB",
+    "megabytes": "MB",
+    "gigabytes": "GB"
+  },
+  "spaces": {
+    "docs": "{count} docs",
+    "queued": "{count} queued",
+    "actions": "More actions for “{name}”",
+    "rename": "Rename",
+    "delete": "Delete",
+    "lastSpace": "At least one space has to remain",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteDescription": "Its documents, vector index and search history are removed from this device. This can't be undone.",
+    "collection": "Space index",
+    "contents": "Contents",
+    "contentsValue": "{docs} docs · {queued} queued",
+    "deleteAction": "Delete space",
+    "deleted": "Deleted “{name}”",
+    "renameTitle": "Rename space",
+    "renameAction": "Save",
+    "renamed": "Renamed to “{name}”"
+  },
+  "model": {
+    "cachedShort": "Cached",
+    "notCached": "Not cached",
+    "cacheTitle": "Local cache",
+    "percent": "{percent}%",
+    "remove": "Remove {precision} from cache",
+    "persist": "Pin",
+    "cancelLabel": "Cancel the {precision} download",
+    "downloadLabel": "Download the {precision} model ({size})",
+    "auto": "Auto",
+    "autoTag": "Auto",
+    "autoPending": "Set once the backend is detected",
+    "recommended": "Recommended",
+    "chooseTitle": "Weights to run",
+    "errorDetail": "{precision} download failed: {message}",
+    "failedShort": "Failed",
+    "autoSub": "Now {precision}",
+    "sizeBaseline": "{size} · baseline",
+    "sizeRatio": "{size} · {ratio}× smaller",
+    "storagePin": "Pinned storage",
+    "pinned": "Pinned",
+    "notPinned": "Not pinned",
+    "retryLabel": "Retry the {precision} download ({size})",
+    "downloadingPercent": "{precision} model {percent}% downloaded",
+    "cachedLabel": "{precision} model cached",
+    "quota": "of {quota} available",
+    "removeShort": "Remove",
+    "cacheEmpty": "No models cached yet",
+    "getShort": "Get",
+    "retryShort": "Retry"
+  },
+  "perf": {
+    "seconds": "{value} s",
+    "ms": "{value} ms",
+    "stages": {
+      "model": {
+        "download": "Model download",
+        "read": "Cache read",
+        "load": "Model init"
+      },
+      "doc": {
+        "embed": "Doc embedding"
+      },
+      "index": {
+        "write": "Data write"
+      },
+      "query": {
+        "embed": "Query embedding",
+        "total": "Query total"
+      },
+      "db": {
+        "search": "Vector search"
+      }
+    },
+    "notes": {
+      "model": {
+        "download": "Time and bytes to fetch weights and tokenizer",
+        "read": "Time to read the model files from the local cache",
+        "load": "Time to create the inference session"
+      },
+      "doc": {
+        "embed": "Time to chunk and embed, plus the chunk count"
+      },
+      "index": {
+        "write": "Atomic commit to the local in-memory index"
+      },
+      "query": {
+        "embed": "Time to embed one question",
+        "total": "Time from submitting a question to results ready"
+      },
+      "db": {
+        "search": "Cosine similarity ranking in the current space"
+      }
+    },
+    "logTitle": "Timing log",
+    "clear": "Clear",
+    "items": "{count} chunks",
+    "empty": "No entries yet. Every model download, processing run and search is saved here as one entry.",
+    "count": "{count} entries",
+    "recentOf": "Latest {shown} of {total}",
+    "showAll": "Show all {count}",
+    "showRecent": "Show latest {count}",
+    "guide": "What each stage measures",
+    "guideContext": "Every entry also records the backend and model precision.",
+    "export": "Export CSV"
+  },
+  "runtime": {
+    "title": "Runtime",
+    "backend": "Backend",
+    "model": "Weights",
+    "vector": "Vectors",
+    "dimensions": "{count}-dim",
+    "database": "Storage"
+  },
+  "kb": {
+    "extensionManifestError": "Could not load the format list. TXT is still available.",
+    "memoryNote": "Each precision has its own in-page index. Import documents again after reloading.",
+    "extensionError": "Extension {name} failed to load. TXT remains available.",
+    "done": "Done",
+    "processing": "Processing…",
+    "searching": "Searching locally…",
+    "noResults": "No results. Import documents first.",
+    "score": "Cosine similarity",
+    "source": "View source",
+    "sourceTitle": "Original source",
+    "remove": "Remove document",
+    "chunks": "{count} chunks",
+    "errors": {
+      "unsupported_type": "This file format cannot be processed. See the supported formats.",
+      "empty_document": "No body text to process.",
+      "parse_failed": "File is damaged, mismatched, or unreadable.",
+      "model_failed": "Local model loading or inference failed. Check assets and retry.",
+      "file_too_large": "File limit exceeded: 2 MiB for TXT/Markdown, 20 MiB for PDF/Office; expanded content and pages are also limited.",
+      "space_deleted": "The target space was deleted.",
+      "invalid_embedding": "Invalid model output. Please retry.",
+      "token_limit": "Text cannot fit the model token limit.",
+      "invalid_chunk_config": "Invalid chunk configuration.",
+      "empty_query": "Enter a question.",
+      "query_too_long": "Questions must not exceed 1000 characters.",
+      "encrypted_document": "Encrypted file. Remove password and retry.",
+      "ocr_required": "Image-only scanned pages require OCR. Nothing indexed.",
+      "doc_service_unavailable": "Local DOC service unavailable. Use npm run dev or the release launcher."
+    },
+    "retryHint": "File retained. Start processing to retry.",
+    "batch": "Batch file {current} / {total}",
+    "encoded": "Encoded {current} / {total}",
+    "pdfWarning": "Text layer only; images were not OCR processed.",
+    "formulaWarning": "Some formulas have no saved result; affected cells are marked.",
+    "documentWarning": "Extraction limitations apply; check source notices."
+  }
+}

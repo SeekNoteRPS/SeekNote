@@ -1,0 +1,1194 @@
+/* ---------- Intake: add → process → index, one surface, three connected columns ---------- */
+.intake {
+  container: intake / inline-size;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--elev-2), 0 0 0 1px var(--hairline);
+  scroll-margin-block: calc(var(--topbar-height) + 16px);
+}
+
+.intake-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.intake-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 680;
+  letter-spacing: -.01em;
+}
+
+.intake-head p {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.intake-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.intake-notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.intake-notice-error {
+  color: var(--warning-text);
+}
+
+.intake-privacy .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+
+.intake-flow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+}
+
+.intake-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.intake-stage+.intake-stage {
+  border-left: 1px solid var(--hairline);
+}
+
+/* Joint between columns: a small chevron disc sitting on the divider */
+.flow-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 26px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--subtle);
+  box-shadow: 0 0 0 1px var(--hairline);
+  transform: translate3d(-50%, 0, 0);
+  transition: color var(--dur-3) var(--ease-standard), box-shadow var(--dur-3) var(--ease-standard);
+}
+
+.flow-arrow .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.flow-arrow.is-active {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+/* Stage header */
+.stage-head {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  align-items: center;
+}
+
+.stage-num {
+  position: relative;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-3) var(--ease-standard), border-color var(--dur-3) var(--ease-standard), color var(--dur-3) var(--ease-standard);
+}
+
+.stage-num .icon {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-4) var(--ease-spring);
+}
+
+.stage-num>span {
+  transition: opacity var(--dur-2) var(--ease-standard);
+}
+
+.stage-head strong {
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.stage-aside {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.stage-text {
+  grid-column: 2 / -1;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.intake-stage.is-current .stage-num {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.intake-stage.is-done .stage-num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.intake-stage.is-done .stage-num>span {
+  opacity: 0;
+}
+
+.intake-stage.is-done .stage-num .icon {
+  opacity: 1;
+  transform: none;
+}
+
+.intake-stage:not(.is-current):not(.is-done) .stage-head strong {
+  color: var(--muted);
+}
+
+/* 1 · Drop zone (key action → keeps its hover accent on desktop) */
+.intake-drop {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 220px;
+  padding: var(--space-5);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
+  animation: fade-in var(--dur-3) var(--ease-standard) both;
+}
+
+.intake-drop.is-dragover {
+  border-color: var(--accent);
+  border-style: solid;
+  background: var(--accent-soft);
+}
+
+.intake-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transition: transform var(--dur-4) var(--ease-spring);
+}
+
+.intake-drop-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.intake-drop.is-dragover .intake-drop-icon {
+  transform: translate3d(0, -4px, 0) scale(1.06);
+}
+
+.intake-drop h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.intake-drop p {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.intake-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.format-tags {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.format-tags span {
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font: var(--text-xs)/1.8 var(--font-mono);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intake-drop:hover {
+    border-color: var(--accent-border);
+  }
+}
+
+.intake-paste {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 220px;
+  animation: fade-in var(--dur-3) var(--ease-standard) both;
+}
+
+.intake-paste textarea {
+  flex: 1;
+  min-height: 160px;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  resize: none;
+  font-size: var(--text-md);
+  line-height: 1.7;
+  transition: box-shadow var(--dur-2) var(--ease-standard);
+}
+
+.intake-paste textarea:focus {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-ring);
+}
+
+.intake-paste-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.intake-paste-footer>span {
+  margin-right: auto;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2 · Queue */
+.queue-list {
+  flex: 1;
+  min-height: 0;
+  max-height: 236px;
+  list-style: none;
+  display: grid;
+  align-content: start;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.queued-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  animation: item-in var(--dur-4) var(--ease-decelerate) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+
+.queued-file+.queued-file {
+  box-shadow: 0 -1px 0 var(--hairline);
+}
+
+.queued-file.is-leaving {
+  animation: item-out var(--dur-3) var(--ease-accelerate) both;
+  pointer-events: none;
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes item-out {
+  to {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+}
+
+.queued-file-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
+.queued-file-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.queued-file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.queued-file-details strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 560;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.queued-file-details span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.queue-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 120px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+  color: var(--subtle);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.queue-ghost {
+  display: grid;
+  gap: 6px;
+  width: 120px;
+}
+
+.queue-ghost i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--soft-strong);
+}
+
+.queue-ghost i:nth-child(2) {
+  width: 80%;
+  opacity: .7;
+}
+
+.queue-ghost i:nth-child(3) {
+  width: 60%;
+  opacity: .45;
+}
+
+.queue-footer {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.queue-footer p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 3 · Pipeline */
+.pipeline {
+  position: relative;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.pipeline::before {
+  content: "";
+  position: absolute;
+  left: 4.25px;
+  top: 9px;
+  bottom: 9px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+
+.pipeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.pipeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.pipeline-state {
+  font-size: var(--text-xs);
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.pipeline-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.pipeline-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bar {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.progress-bar::-webkit-progress-bar {
+  background: var(--soft);
+  border-radius: 99px;
+}
+
+.progress-bar::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+.progress-bar::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+.pipeline-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline);
+}
+
+.pipeline-stats>div+div {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--hairline);
+}
+
+.pipeline-stats dt {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pipeline-stats dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-stats .stat-pending {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+  padding-top: 3px;
+}
+
+/* Narrow: stack the stages, joints point down */
+@container intake (max-width: 560px) {
+  .intake-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intake-stage {
+    padding: var(--space-5);
+  }
+
+  .intake-stage+.intake-stage {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .flow-arrow {
+    top: 0;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0) rotate(90deg);
+  }
+
+  .intake-drop,
+  .intake-paste {
+    min-height: 0;
+  }
+
+  .intake-drop {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .queue-empty {
+    min-height: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .queue-ghost {
+    width: 56px;
+    flex-shrink: 0;
+  }
+
+  .pipeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .pipeline::before {
+    left: 12.5%;
+    right: 12.5%;
+    top: 4.25px;
+    bottom: auto;
+    width: auto;
+    height: 1.5px;
+  }
+
+  .pipeline li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+    font-size: var(--text-xs);
+  }
+
+  .pipeline-state {
+    display: none;
+  }
+}
+
+@container intake (max-width: 420px) {
+  .intake-head {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+/* ---------- Page-wide drop target (solid scrim, no blur) ---------- */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  pointer-events: none;
+  animation: fade-in var(--dur-2) var(--ease-standard) both;
+}
+
+.drop-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-8) var(--space-12);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--elev-4);
+  text-align: center;
+  animation: pop-in var(--dur-3) var(--ease-decelerate) both;
+}
+
+.drop-overlay-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-2);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.drop-overlay-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.drop-overlay-card strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 680;
+}
+
+.drop-overlay-card>span:last-child {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .intake-drop p {
+    display: none;
+  }
+}
+
+/* The queue never sizes the strip: columns 1 and 3 set the row height and the list
+   scrolls within it, so adding files doesn't push the page down. */
+.queue-list {
+  flex: 1 1 0;
+  max-height: none;
+  contain: size;
+}
+
+@container intake (max-width: 760px) {
+  .queue-list {
+    flex: none;
+    height: auto;
+    max-height: 240px;
+    contain: none;
+  }
+}
+
+/* Header action must not make one column's header taller than the others */
+.stage-aside .text-button {
+  min-height: 0;
+  margin-block: -4px;
+  padding-block: 2px;
+}
+
+/* Medium width: step 1 spans the top as one row, steps 2 and 3 sit side by side below */
+@container intake (min-width: 561px) and (max-width: 860px) {
+  .intake-flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .intake-stage:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .intake-stage:nth-child(2) {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .intake-stage:nth-child(3) {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .intake-stage:nth-child(2) .flow-arrow {
+    top: 0;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0) rotate(90deg);
+  }
+
+  .intake-drop {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: var(--space-4) var(--space-5);
+    text-align: left;
+  }
+
+  .intake-drop>div:not(.intake-drop-actions) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .intake-drop .format-tags {
+    display: none;
+  }
+
+  .intake-paste {
+    min-height: 0;
+  }
+
+  .intake-paste textarea {
+    min-height: 120px;
+  }
+
+  .queue-list {
+    flex: none;
+    max-height: 220px;
+    contain: none;
+  }
+
+  .queue-empty {
+    min-height: 140px;
+  }
+}
+
+/* Keep the status dot attached to the first word when the note wraps */
+.queue-footer p {
+  display: block;
+}
+
+.queue-footer p .status-dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+/* ---------- Overlay-scrollbar wiring (components/ScrollArea.jsx) ----------
+   The wrapper owns the size; the list/textarea is the scroll viewport. The native bar is
+   hidden, so overflow never steals width and rows don't reflow when it appears. */
+.queue-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -10px;
+  contain: size;
+}
+
+.queue-scroll>.queue-list {
+  flex: 1 1 auto;
+  max-height: none;
+  margin: 0;
+  padding: 0 10px;
+  contain: none;
+}
+
+/* Rows animating out slide right; clip them instead of creating a horizontal scrollbar */
+.queue-list {
+  overflow-x: clip;
+}
+
+.paste-scroll {
+  flex: 1;
+  min-height: 160px;
+  border-radius: var(--radius-lg);
+}
+
+.paste-scroll>textarea {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  padding-right: var(--space-5);
+}
+
+.paste-scroll {
+  --thumb-right: 3px;
+}
+
+@container intake (max-width: 560px) {
+  .queue-scroll {
+    flex: none;
+    contain: none;
+  }
+
+  .queue-scroll>.queue-list {
+    max-height: 240px;
+  }
+}
+
+@container intake (min-width: 561px) and (max-width: 860px) {
+  .queue-scroll {
+    flex: none;
+    contain: none;
+  }
+
+  .queue-scroll>.queue-list {
+    max-height: 220px;
+  }
+
+  .paste-scroll {
+    min-height: 120px;
+  }
+}
+
+/* The textarea draws its own border/focus ring, so it must not be edge-faded */
+.paste-scroll>.scroll-viewport {
+  mask-image: none !important;
+}
+
+/* ---------- Phones: swipe carousel with a step pager (replaces the plain vertical stack) ---------- */
+.intake-pager {
+  display: none;
+}
+
+@container intake (max-width: 560px) {
+  .intake-pager {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: var(--space-4) var(--space-4) 0;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    background: var(--soft);
+  }
+
+  .intake-pager-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 560;
+    white-space: nowrap;
+    transition: background-color var(--dur-3) var(--ease-standard), color var(--dur-3) var(--ease-standard), box-shadow var(--dur-3) var(--ease-standard);
+  }
+
+  .intake-pager-step.is-visible {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 .5px var(--hairline);
+  }
+
+  .intake-pager-num {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .intake-pager-step.is-done .intake-pager-num {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .intake-pager-step.is-current .intake-pager-num {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  .intake-pager-count {
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .intake-flow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-4);
+    scrollbar-width: none;
+  }
+
+  .intake-flow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .intake-stage,
+  .intake-stage+.intake-stage {
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    scroll-snap-align: center;
+  }
+
+  .flow-arrow {
+    display: none;
+  }
+
+  .intake-drop {
+    flex: 1;
+    min-height: 220px;
+    background: var(--surface);
+  }
+
+  .queue-scroll>.queue-list {
+    max-height: 220px;
+  }
+
+  .queue-empty {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    background: var(--surface);
+  }
+
+  .queue-ghost {
+    width: 96px;
+  }
+
+  .pipeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .pipeline::before {
+    left: 4.25px;
+    right: auto;
+    top: 9px;
+    bottom: 9px;
+    width: 1.5px;
+    height: auto;
+  }
+
+  .pipeline li {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    justify-items: stretch;
+    gap: var(--space-3);
+    text-align: left;
+    font-size: var(--text-sm);
+  }
+
+  .pipeline-state {
+    display: inline;
+  }
+}
+
+/* ---------- Golden proportions ----------
+   Step 1 : steps 2 + 3 = 1 : φ  →  columns 1.236 : 1 : 1 (step 1 takes 38.2% of the strip). */
+.intake {
+  margin-top: 28px;
+  border-radius: var(--radius-lg);
+}
+
+@container intake (min-width: 861px) {
+  .intake-flow {
+    grid-template-columns: minmax(0, 1.236fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.intake-head {
+  padding: var(--space-4) var(--space-5) 14px;
+}
+
+.intake-stage {
+  gap: 14px;
+  padding: var(--space-5);
+}
+
+.stage-head {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+
+.stage-num {
+  width: 26px;
+  height: 26px;
+}
+
+.stage-num .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.flow-arrow {
+  top: 24px;
+}
+
+.intake-drop {
+  gap: 10px;
+  min-height: 200px;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+}
+
+.intake-drop-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.intake-drop-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.intake-paste {
+  min-height: 200px;
+}
+
+.queued-file-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.queue-empty {
+  border-radius: var(--radius);
+}
+
+.pipeline-stats dd {
+  font-size: var(--text-md);
+}
+
+/* Queue footer: download bar + process button, both one button tall */
+.queue-footer {
+  gap: var(--space-2);
+}
+
+/* Header is a single line now: title left, privacy note right */
+.intake-head {
+  align-items: center;
+  padding-block: 14px;
+}
+
+/* Stage heads without a description line: number and title share one row */
+.stage-head {
+  row-gap: 0;
+}
+
+.stage-num {
+  grid-row: auto;
+  align-self: center;
+}
+
+/* Process button: one fixed height (two lines of room) for every model state. If the
+   selected weights aren't local, a second line says processing downloads them first; while
+   they download, a fill grows behind the label (scaleX). */
+.process-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 0;
+  height: 48px;
+  min-height: 48px;
+  line-height: 1.3;
+}
+
+.process-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.process-hint {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: .85;
+  font-variant-numeric: tabular-nums;
+}
+
+.process-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+  opacity: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--dur-2) linear, opacity var(--dur-3) var(--ease-standard);
+}
+
+.process-button.is-loading .process-fill {
+  opacity: .22;
+}
+
+:root[data-theme="dark"] .process-fill {
+  background: #000;
+}
+
+@media (pointer: coarse) {
+  .process-button {
+    height: 52px;
+  }
+}
+
+@container intake (max-width: 560px) {
+
+  .intake-stage,
+  .intake-stage+.intake-stage {
+    padding: var(--space-4);
+  }
+
+  .intake-drop {
+    min-height: 200px;
+  }
+}
