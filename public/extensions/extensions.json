@@ -1,3 +1,0 @@
-[
-  { "id": "markdown", "apiVersion": 1, "enabled": true, "entry": "./markdown/index.js" }
-]
