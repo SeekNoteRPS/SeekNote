@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "pdf",
+    "name": "01_第9次课_Spring AOP.pdf",
+    "bytes": 244862,
+    "sections": 42,
+    "firstSource": {
+      "kind": "pdf",
+      "page": 1
+    },
+    "characters": 9098,
+    "chunks": 42,
+    "retrievedSource": {
+      "kind": "pdf",
+      "page": 1
+    },
+    "result": "parsed-indexed-searched-real-E5"
+  },
+  {
+    "kind": "docx",
+    "name": "机器学习第三次作业_发布版.docx",
+    "bytes": 27962,
+    "sections": 109,
+    "firstSource": {
+      "kind": "docx",
+      "paragraph": 1
+    },
+    "characters": 3446,
+    "chunks": 109,
+    "retrievedSource": {
+      "kind": "docx",
+      "paragraph": 1
+    },
+    "result": "parsed-indexed-searched-real-E5"
+  },
+  {
+    "kind": "xlsx",
+    "name": "Sprint1质量门禁完成报告_模板.xlsx",
+    "bytes": 17055,
+    "sections": 50,
+    "firstSource": {
+      "kind": "xlsx",
+      "sheet": "门禁汇总",
+      "range": "B2:G2",
+      "row": 2
+    },
+    "characters": 5086,
+    "chunks": 50,
+    "retrievedSource": {
+      "kind": "xlsx",
+      "sheet": "门禁汇总",
+      "range": "B2:G2",
+      "row": 2
+    },
+    "result": "parsed-indexed-searched-real-E5"
+  },
+  {
+    "kind": "pptx",
+    "name": "第6章.pptx",
+    "bytes": 4855402,
+    "sections": 98,
+    "firstSource": {
+      "kind": "pptx",
+      "slide": 1
+    },
+    "characters": 12837,
+    "chunks": 98,
+    "retrievedSource": {
+      "kind": "pptx",
+      "slide": 1
+    },
+    "result": "parsed-indexed-searched-real-E5"
+  }
+]
