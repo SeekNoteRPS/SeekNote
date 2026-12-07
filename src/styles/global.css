@@ -1,5 +1,0 @@
-/* Global layers, linked from index.html so they always load before component CSS
-   (import sorting in main.jsx can't reorder them). */
-@import './tokens.css';
-@import './base.css';
-@import './controls.css';

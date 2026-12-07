@@ -1,7 +1,0 @@
-{
-  "name": "seeknote-connector-markdown",
-  "version": "1.0.0",
-  "type": "module",
-  "license": "MIT",
-  "scripts": { "build": "node build.mjs" }
-}
