@@ -113,67 +113,6 @@ CI 配置在 [.github/workflows/ci.yml](.github/workflows/ci.yml)，每次 push 
 4. 维护者审查程序行为、边界情况、失败处理和测试。作者修改或回应后，维护者核对新提交，确认后合并。
 5. 改动 Connector 契约或 `extensions.json` 格式时，须同步更新 `docs/DESIGN.docx` 和本 README，并在 PR 中说明对已有扩展的影响。
 
-## 成员贡献与审查记录
-
-各成员只记录本人提交的内容。代码实现、测试和提交操作使用了 AI 辅助，提交数不代表纯手工代码量。下文的审查都是 AI 辅助的代码核对和自动检查，不是另一位成员完成的真人 Review。
-
-### 黄墨晗（GitHub：mohanhuang，学号：2024302111164）
-
-贡献内容（2026-12-07，原始记录见 [成员贡献记录](docs/黄墨晗_成员贡献记录.txt)）：
-
-1. 多格式导入与来源检索：统一 TXT、Markdown、PDF、DOC/DOCX、PPTX、XLSX 的导入入口，保留页码、章节、表格行、幻灯片、工作表和单元格范围等来源，接入本机 E5 编码与检索。
-2. 导入和状态修复：显示实际阶段与片段进度，整篇成功后才写入索引；失败文件保留以便重试；处理去重、知识空间与精度隔离，以及删除空间后晚到的任务。
-3. 原文预览交互：退出期间保留内容和尺寸，退出结束后清理内容并恢复焦点；维护窄屏、主题和中英文表现。
-4. 独立 SDK：提供 `createSeekNote` 公共接口、类型声明、API 说明、独立示例、Connector 扩展和可选的本地 DOC 服务。`plugins/seeknote-sdk/` 在 PR #11 中由 MCP 插件取代，见下一节。
-
-| 提交 | 内容 | 状态 |
-| --- | --- | --- |
-| [PR #4](https://github.com/SeekNoteRPS/SeekNote/pull/4)（`c1e862b`） | 基础工程、多格式导入与交互修复 | 2026-12-07 合并到 `main` |
-| [PR #5](https://github.com/SeekNoteRPS/SeekNote/pull/5)（`bf9f1ad`） | 独立 SDK 增量 | 2026-12-07 合并到 `main` |
-| Issue [#1](https://github.com/SeekNoteRPS/SeekNote/issues/1) [#2](https://github.com/SeekNoteRPS/SeekNote/issues/2) [#3](https://github.com/SeekNoteRPS/SeekNote/issues/3) | 多格式导入；进度、重试、隔离和预览；独立 SDK | 已关闭 |
-
-审查记录（2026-12-07，原始记录见 [审查记录](docs/SeekNote_审查记录.txt)，日志在 `docs/review-evidence-20261207/`）：
-
-- 核对了导入的提交边界（解析和全部片段编码完成后才提交，失败不留半份索引）、删除与空间/精度隔离、来源定位和失败边界、SDK 公共接口，以及预览退场。
-- 静态检查通过（37 个 JS 模块、272 个双语键）；PR #4 分支 36 项单元测试全部通过；PR #5 分支 42 项单元测试全部通过，含新增的 SDK 测试。
-- 限制：单元测试使用固定向量，不能代替真实 E5 推理证据；本次没有重跑浏览器、真实模型或发行构建，也没有远程 CI 成功记录。两个 PR 合并前没有真人 Approved 或行级 Review 意见。
-
-### 茶点点（GitHub：diandiancha，学号：待填写）
-
-贡献内容（2026-12-07）：
-
-1. 本地引擎与索引：换用 gte-multilingual-base 编码（768 维）和 gte-multilingual-reranker-base 精排，有 WebGPU 时用 FP16，否则用 INT8；索引改为 SQLite（sqlite-wasm + OPFS）持久保存，向量 + BM25 经 RRF 融合后精排；父子双层切片；解析、编码和精排放进后台 Worker；结构版本或向量维度不一致的旧索引打开时自动清空并提示；切换模型后立即初始化。
-2. 格式与原文阅读：新增代码文件和 Jupyter Notebook；PDF 坐标高亮，以及 DOCX、表格、幻灯片、Notebook、代码的原文预览；原文命中按结果顺序从"1 / n"开始并定位到当前命中；关闭期间预览内容保持不变。
-3. 检索流程：每个问题只调用一次引擎，页面只显示"骨架 → 精排后的最终结果"，不再先显示粗排结果；过期结果不覆盖当前结果；结果按格式分类筛选。
-4. 模型文件管理：本机模型服务支持下载（断点续传、镜像地址、大小校验）和移除，只接受同源本机请求；重做本地处理引擎窗口（知识库概况、模型列表与详情联动、存储占用和重新检查）。
-5. 界面与交互：动效按类型统一定义在 `src/lib/motion.js`（弹窗放大弹出、手机面板上滑、标签和视图左右滑动、阅读器淡入）；悬停反馈集中在 `src/styles/feedback.css`；删除改为两次确认并带倒计时条；展开时原位向下、收起时底部不动；侧栏开合只用位移，不再逐帧重排；修复弹窗首次打开卡顿和关闭时内部变形；中英文文案统一。
-6. 性能：导入进度通知节流（120 ms）和组件记忆化，导入期间不再整页重渲染。
-7. MCP 插件（对照线上 `plugins/seeknote-sdk`）：浏览器 SDK 改为独立的 Node 服务，使用 GTE INT8 和 SQLite/FTS5 索引；提供 stdio MCP 和受 OAuth 保护的 Streamable HTTP MCP，工具为导入、任务状态和检索；导入任务持久保存、重启后继续；multipart 上传引用、ChatGPT 附件参数、幂等键和按账号授权空间；VS Code 上传客户端（VSIX）和 ChatGPT 接入说明；文档管理命令；发布包和模型校验。
-8. 测试与文档：测试整理为 `tests/app/` 和 `tests/plugin/`，移除旧的 `ai-tests/`、`data/` 和 `examples/`；新增 GitHub Actions 检查；更新本 README 和 `docs/DESIGN.docx`，移除过时文档。
-
-| 提交 | 内容 | 关联 Issue |
-| --- | --- | --- |
-| [PR #10](https://github.com/SeekNoteRPS/SeekNote/pull/10) | 本地引擎、检索、原文阅读、模型管理、界面与交互、网页测试 | [#6](https://github.com/SeekNoteRPS/SeekNote/issues/6) [#7](https://github.com/SeekNoteRPS/SeekNote/issues/7) [#8](https://github.com/SeekNoteRPS/SeekNote/issues/8) |
-| [PR #11](https://github.com/SeekNoteRPS/SeekNote/pull/11) | MCP 插件、插件测试、GitHub Actions | [#9](https://github.com/SeekNoteRPS/SeekNote/issues/9) |
-| [PR #12](https://github.com/SeekNoteRPS/SeekNote/pull/12) | README、设计文档、成员贡献与审查记录 | — |
-
-审查记录（2026-12-07）：
-
-- 方式：AI 辅助（Kiro）核对代码，执行自动检查，并在 Edge 中用临时脚本逐帧测量页面行为。临时脚本不在仓库内。
-- 自动检查：`npm run check` 通过（65 个 JS 模块、487 个双语键）；`npm test` 54 项全部通过；`npm run build` 通过；插件 `npm run check` 通过，`npm test` 13 项全部通过。
-- 页面实测（真实 GTE 模型）：
-  - 768 维向量；旧的 384 维索引打开时被清空并提示；切换到 FP16 后无需导入或检索即完成初始化。
-  - 检索只出现"骨架 → 最终结果"两种状态。
-  - 原文命中在 PDF、DOCX 和代码文件中都从"命中 1 / n"开始，当前命中在可视范围内。
-  - 弹窗和菜单从 96% 放大弹出、收回时缩小；标签切换时两块内容重叠 0 px；5 个弹窗的 9 种关闭场景中，内部元素位置都不变。
-  - 侧栏开合每帧最大位移 13 px，中途再按也不跳变；关闭一次只排版 3 次。
-  - 展开时顶部不动；收起时底部不动（列表已滚到顶时，只移动无法吸收的部分）。
-- 限制：
-  - 不是真人 Review。
-  - 模型下载和移除只用模拟镜像验证了接口，没有在页面上实际下载。
-  - ChatGPT 和 Copilot 的真实账号登录与附件回传尚未验收。
-  - GitHub Actions 的结果以 PR 页面为准。
-
 ## 许可与已知限制
 
 工程使用 [MIT 许可](LICENSE)，MCP 插件和 Markdown Connector 同为 MIT。MIT 允许自由复用 Connector 契约、扩展和插件，也与主要依赖的 MIT、Apache-2.0、BSD、ISC 许可兼容。
