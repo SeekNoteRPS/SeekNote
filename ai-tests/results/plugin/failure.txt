@@ -1,0 +1,19 @@
+page.evaluate: Error: Mixed batch failed: [{"ok":false,"fileName":"sample.txt","spaceId":"external-app","precision":"INT8","jobId":"a922fd44-8937-45cd-9e95-4ed577798942","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"sample.md","spaceId":"external-app","precision":"INT8","jobId":"6600f85e-3aff-47be-b0ed-582d075b9bbe","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"two-pages.pdf","spaceId":"external-app","precision":"INT8","jobId":"5bf9343e-e921-4fe2-aa6a-da74bb168a75","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"legacy.doc","spaceId":"external-app","precision":"INT8","jobId":"0455b6ea-fa72-4a37-8912-3917745c6406","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"budget.docx","spaceId":"external-app","precision":"INT8","jobId":"d70d865f-5a89-48a6-86b0-8dd7624d2431","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"slides.pptx","spaceId":"external-app","precision":"INT8","jobId":"6f629c23-565d-4053-a67f-62d50f616281","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"metrics.xlsx","spaceId":"external-app","precision":"INT8","jobId":"b873a384-e9d3-4a28-8ac8-ff3a730c49f4","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"long.txt","spaceId":"external-app","precision":"INT8","jobId":"aed5ffd1-d44e-4118-b8ed-34169b5d7b07","error":{"code":"operation_failed","message":"Cannot read properties of null (reading 'encode')"}},{"ok":false,"fileName":"bad.doc","spaceId":"external-app","precision":"INT8","jobId":"358829c8-3fe2-48d6-ae0e-d2c5c7275e91","error":{"code":"parse_failed","message":"Not a Word 97–2003 binary document"}}]
+    at eval (eval at evaluate (:370:30), <anonymous>:6:49)
+    at async <anonymous>:381:23
+    at C:\Users\15021\Documents\ChatGPT\算法\seeknote_work_20261128\project\ai-tests\sdk-browser.mjs:10:26
+
+http://127.0.0.1:5188/
+http://127.0.0.1:5188/vendor/seeknote/seeknote.js
+http://127.0.0.1:5188/vendor/seeknote/chunks/contracts-CNlaeGE2.js
+http://127.0.0.1:5188/vendor/seeknote/chunks/transformers.web-BSjvJAdu.js
+http://127.0.0.1:5188/vendor/seeknote/models/multilingual-e5-small/config.json
+http://127.0.0.1:5188/vendor/seeknote/models/multilingual-e5-small/onnx/model_quantized.onnx
+http://127.0.0.1:5188/vendor/seeknote/runtime/ort-wasm-simd-threaded.asyncify.mjs
+http://127.0.0.1:5188/vendor/seeknote/runtime/ort-wasm-simd-threaded.asyncify.wasm
+http://127.0.0.1:5188/chunks/pdf-BVjQIVU6.js
+http://127.0.0.1:5188/chunks/contracts-CNlaeGE2.js
+http://127.0.0.1:5188/vendor/seeknote/chunks/pdf-BVjQIVU6.js
+http://127.0.0.1:5188/vendor/seeknote/pdf.worker.min.mjs
+http://127.0.0.1:5188/vendor/seeknote/api/parse-doc
+http://127.0.0.1:5188/vendor/seeknote/api/parse-doc
