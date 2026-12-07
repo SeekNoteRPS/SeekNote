@@ -1,0 +1,18 @@
+{
+  "resourceUrl": "https://seeknote.example.com/mcp",
+  "issuer": "https://identity.example.com/",
+  "jwksUrl": "https://identity.example.com/.well-known/jwks.json",
+  "requiredScope": "seeknote:use",
+  "subjects": {
+    "demo-account-a": {
+      "spaceId": "course-demo"
+    },
+    "demo-account-b": {
+      "spaceId": "private-b",
+      "spaces": [
+        "course-demo"
+      ]
+    }
+  },
+  "fileHosts": []
+}
