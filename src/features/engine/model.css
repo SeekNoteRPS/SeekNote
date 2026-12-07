@@ -31,13 +31,23 @@
   background: var(--success);
 }
 
+/* Status + action, or the download button: one fixed width, so the track keeps its length */
+.model-progress-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  width: 116px;
+}
+
 .model-progress-status {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  width: 6em;
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
@@ -66,9 +76,27 @@
   margin: -4px -4px -4px 0;
 }
 
-.model-progress.is-idle .icon-button,
-.model-progress.is-error .icon-button {
-  color: var(--accent-strong);
+/* Files missing: one labelled button says what to do and what it costs */
+.model-progress .model-get {
+  gap: 5px;
+  min-height: 26px;
+  margin: -4px -6px -4px 0;
+  padding: 2px 6px;
+  font-size: var(--text-xs);
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-progress .model-get .icon {
+  width: 13px;
+  height: 13px;
+}
+
+@media (pointer: coarse) {
+  .model-progress .model-get {
+    min-height: 32px;
+    margin-block: -6px;
+  }
 }
 
 /* Empty action slot (cached in the sidebar): keeps the track the same length */
@@ -108,14 +136,11 @@
   min-height: 26px;
   margin: -4px -8px -4px 0;
   padding: 2px 6px 2px 8px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text);
-  transition: transform var(--dur-2) var(--ease-standard), background-color var(--ease);
+  transition: background-color var(--ease);
 }
 
-.model-select:not(:disabled):active {
-  transform: scale(.96);
-}
 
 .model-select[aria-expanded="true"] {
   background: var(--soft);
@@ -220,168 +245,62 @@
   color: var(--success);
 }
 
-/* ---------- Engine dialog: single-line choice cards with a status chip ---------- */
-.model-list {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.model-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: 0 var(--space-3);
-  border-radius: 12px;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--hairline);
-  transition: box-shadow var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
-}
-
-.model-row.is-checked {
-  background: var(--accent-softer);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-
-.model-row-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  align-self: stretch;
-  cursor: pointer;
-}
-
-.model-row-main:has(input:focus-visible) .radio-dot {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.radio-dot {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  flex-shrink: 0;
-  transition: border-color var(--dur-2) var(--ease-standard);
-}
-
-.radio-dot::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: scale(0);
-  transition: transform var(--dur-3) var(--ease-spring);
-}
-
-.model-row.is-checked .radio-dot {
-  border-color: var(--accent);
-}
-
-.model-row.is-checked .radio-dot::after {
-  transform: scale(1);
-}
-
-.model-row-text {
-  display: grid;
-  min-width: 0;
-}
-
-.model-row-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-md);
-  line-height: 1.35;
-}
-
-.model-row-title strong {
-  font-weight: 620;
-}
-
-.model-row-title .badge {
-  padding: 0 6px;
-  font-size: 11px;
-  line-height: 17px;
-}
-
-.model-row-meta {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Status chip: one fixed pill for every state; download progress fills the pill itself */
-.model-chip {
+/* ---------- Model action pill (ModelAction in ModelProgress.jsx) ----------
+   One pill for download / progress / retry / remove. Its outline follows the tone
+   (.tone-accent, .tone-danger); download progress fills the pill itself (scaleX). */
+.model-action {
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  width: 88px;
-  height: 28px;
-  flex-shrink: 0;
+  gap: 6px;
+  min-width: 112px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--accent-border);
-  color: var(--accent-strong);
-  font-size: var(--text-xs);
+  box-shadow: inset 0 0 0 1px var(--outline, color-mix(in oklab, currentColor 32%, var(--border)));
+  font-size: var(--text-sm);
   font-weight: 590;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
-  transition: transform var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
 }
 
-.model-chip:not(:disabled):active {
-  transform: scale(.96);
+.model-action.tone-danger {
+  --outline-hover: color-mix(in oklab, var(--danger) 60%, var(--border));
 }
 
-.model-chip .icon {
-  width: 13px;
-  height: 13px;
+.model-action .icon {
+  width: 14px;
+  height: 14px;
 }
 
-.model-chip-fill {
+.model-action-fill {
   position: absolute;
   inset: 0;
   z-index: -1;
   background: var(--accent-soft);
   transform-origin: 0 50%;
   transform: scaleX(var(--p, 0));
-  transition: transform var(--dur-2) linear;
+  transition: transform var(--dur-fast) linear;
 }
 
-.model-chip.is-loading {
-  box-shadow: inset 0 0 0 1px var(--accent);
+.model-action.is-loading {
+  --outline: var(--accent);
 }
 
-.model-chip-value {
+.model-action-value {
   min-width: 2.6em;
   text-align: right;
 }
 
-.model-chip.is-cached {
-  background: transparent;
+button.model-action.is-armed {
   box-shadow: none;
-  color: var(--success);
-}
-
-.model-chip.is-error {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--danger) 40%, var(--border));
-  color: var(--danger);
 }
 
 @media (pointer: coarse) {
-  .model-chip {
-    height: 36px;
+  .model-action {
+    height: 40px;
   }
 }

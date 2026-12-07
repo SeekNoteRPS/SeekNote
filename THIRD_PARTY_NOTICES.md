@@ -1,6 +1,6 @@
 # Third party notices
 
-The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_PARTY/. Runtime and parser dependency license files are in THIRD_PARTY/<package>/.
+Model notices are included with the GTE model files. In the source tree they are under model/, and in the standalone application they are under models/. Runtime and parser dependency license files are in THIRD_PARTY/<package>/.
 
 - @huggingface/jinja 0.5.13: MIT
 - @huggingface/tokenizers 0.2.0: Apache-2.0
@@ -23,14 +23,17 @@ The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_P
 - @protobufjs/utf8 1.1.2: BSD-3-Clause
 - @rolldown/binding-win32-x64-msvc 1.2.15: MIT
 - @rolldown/pluginutils 1.0.1: MIT
+- @sqlite.org/sqlite-wasm 3.50.4-build1: Apache-2.0
 - @types/node 26.6.6: MIT
 - @vitejs/plugin-react 6.1.2: MIT
 - adm-zip 0.6.1: MIT
 - anynum 1.0.1: MIT
 - buffer-crc32 0.2.13: MIT
+- core-util-is 1.0.3: MIT
 - define-data-property 1.1.4: MIT
 - define-properties 1.2.1: MIT
 - detect-libc 2.1.2: Apache-2.0
+- docx-preview 0.4.1: Apache-2.0
 - es-define-property 1.0.1: MIT
 - es-errors 1.3.0: MIT
 - escape-string-regexp 4.0.0: MIT
@@ -45,7 +48,13 @@ The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_P
 - gopd 1.2.0: MIT
 - guid-typescript 1.0.9: ISC
 - has-property-descriptors 1.0.2: MIT
+- highlight.js 11.12.0: BSD-3-Clause
+- immediate 3.0.6: MIT
+- inherits 2.0.4: ISC
 - is-unsafe 2.0.3: MIT
+- isarray 1.0.0: MIT
+- jszip 3.10.2: (MIT OR GPL-3.0-or-later)
+- lie 3.3.0: MIT
 - lightningcss 1.33.0: MPL-2.0
 - lightningcss-win32-x64-msvc 1.33.0: MPL-2.0
 - long 5.3.2: Apache-2.0
@@ -55,6 +64,7 @@ The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_P
 - onnxruntime-common 1.30.0: MIT
 - onnxruntime-node 1.30.0: MIT
 - onnxruntime-web 1.31.0-dev.20260914-8d85527a0: MIT
+- pako 1.0.11: (MIT AND Zlib)
 - path-expression-matcher 1.6.2: MIT
 - pdfjs-dist 6.5.438: Apache-2.0
 - pend 1.2.0: MIT
@@ -64,20 +74,26 @@ The original E5 model notices remain in model/multilingual-e5-small/ and THIRD_P
 - playwright 1.65.1: Apache-2.0
 - playwright-core 1.65.1: Apache-2.0
 - postcss 8.5.32: MIT
+- process-nextick-args 2.0.1: MIT
 - protobufjs 7.6.6: BSD-3-Clause
 - react 19.3.1: MIT
 - react-dom 19.3.1: MIT
+- readable-stream 2.3.8: MIT
 - rolldown 1.2.15: MIT
+- safe-buffer 5.1.2: MIT
 - saxes 5.0.1: ISC
 - scheduler 0.28.0: MIT
 - semver 7.8.6: ISC
 - serialize-error 8.1.0: MIT
+- setimmediate 1.0.5: MIT
 - sharp 0.35.5: Apache-2.0
 - source-map-js 1.2.2: BSD-3-Clause
+- string_decoder 1.1.1: MIT
 - strnum 2.5.1: MIT
 - tinyglobby 0.2.17: MIT
 - type-fest 0.20.2: (MIT OR CC0-1.0)
 - undici-types 8.9.0: MIT
+- util-deprecate 1.0.2: MIT
 - vite 8.3.5: MIT
 - word-extractor 1.0.4: MIT
 - xml-naming 0.3.1: MIT

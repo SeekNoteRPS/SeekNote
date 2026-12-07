@@ -13,24 +13,20 @@
     "title": "添加与处理",
     "stateDone": "已完成",
     "stateCurrent": "当前步骤",
-    "queueEmpty": "添加的文档会在这里排队",
+    "queueEmpty": "添加的文件在这里排队",
     "startCount": "处理 {count} 份文档",
     "steps": {
       "add": {
-        "title": "添加文档",
-        "short": "添加"
+        "title": "添加文档"
       },
       "process": {
-        "title": "本地处理",
-        "short": "处理"
+        "title": "本地处理"
       },
       "index": {
-        "title": "写入并可搜索",
-        "short": "入库"
+        "title": "入库进度"
       }
     },
-    "pagerLabel": "处理步骤",
-    "modelFirst": "首次将下载 {precision} · {size}",
+    "modelFirst": "缺少 {precision} 模型文件",
     "modelLoading": "正在下载模型 {percent}%"
   },
   "workspace": {
@@ -46,14 +42,16 @@
     "createAction": "创建空间",
     "privacy": "本机处理",
     "heroTitle": "想找什么，直接问",
-    "heroDescription": "用一句话描述要找的内容，|在本机按语义检索，|查看原文与出处。",
+    "heroDescription": "回车搜索，点结果看原文。",
     "nameHint": "空间之间的文档与搜索互不影响。",
     "nameErrors": {
       "empty": "请输入空间名称。",
-      "duplicate": "已有同名空间，换一个名字吧。",
+      "duplicate": "已存在同名空间，请使用其他名称。",
       "tooLong": "名称最多 {max} 个字符。"
     },
-    "created": "已创建并切换到「{name}」"
+    "created": "已创建并切换到「{name}」",
+    "hideSidebar": "收起侧栏",
+    "showSidebar": "展开侧栏"
   },
   "greeting": {
     "night": "夜深了",
@@ -75,14 +73,16 @@
     "action": "搜索",
     "recentLabel": "最近搜索",
     "suggestedLabel": "来自你的文档",
-    "hintKey": "快速搜索"
+    "hintKey": "快速搜索",
+    "searching": "检索中",
+    "refreshSuggestions": "换一批"
   },
   "results": {
     "regionLabel": "搜索结果与文档库",
     "tabsLabel": "浏览方式",
     "tab": "搜索结果",
-    "emptyTitle": "从一个问题开始",
-    "emptyText": "结果会按相关程度排列，|并标明来自哪份文档的哪一段。",
+    "emptyTitle": "输入问题开始搜索",
+    "emptyText": "结果按相关度排列。",
     "pendingTitle": "关于「{query}」",
     "tipMeaningTitle": "按意思找",
     "tipMeaningText": "换一种说法，|也能找到相关内容。",
@@ -90,13 +90,30 @@
     "tipKeywordText": "带上术语和名称，|更清楚地描述需要的内容。",
     "tipSourceTitle": "附带出处",
     "tipSourceText": "每条结果都附原文，|方便核对。",
-    "noDocsText": "还没有可搜索的文档。|先在上方添加并处理，|结果会按相关程度排列。",
-    "noDocsQuery": "这个空间还没有可搜索的文档。|先在上方添加并处理，|再来提问。"
+    "noDocsText": "先添加并处理文档。",
+    "noDocsQuery": "这个空间还没有文档。",
+    "count": "{count} 个段落",
+    "breadcrumb": "出处路径",
+    "pageTitle": "第 {page} 页",
+    "relevanceHint": "精排相关度 {score}",
+    "openSource": "在原文中查看",
+    "hitCount": "{count} 处命中",
+    "belowThreshold": "没有足够相关的内容，换个说法试试。",
+    "noReranker": "精排不可用，按初步排名显示。",
+    "labels": {
+      "high": "语义高度匹配",
+      "medium": "相关",
+      "low": "可能相关",
+      "keyword": "关键词匹配",
+      "related": "相关"
+    },
+    "weakMatches": "没有高度相关的内容，以下是最接近的。",
+    "categoriesLabel": "按类型筛选结果"
   },
   "documents": {
     "tab": "文档库",
     "emptyTitle": "还没有收录的文档",
-    "emptyDescription": "添加文档并完成处理后，|它们会出现在这里，|随时可以搜索。",
+    "emptyDescription": "处理完成的文档显示在这里。",
     "add": "添加文档"
   },
   "import": {
@@ -111,71 +128,72 @@
     "addToQueue": "加入待处理",
     "pasteEmpty": "请先粘贴需要添加的文字。",
     "pasteFilename": "粘贴笔记-{number}.txt",
-    "unsupported": "已跳过 {count} 个文件。当前支持的格式见导入区。",
+    "unsupported": "已跳过 {count} 个不支持的文件。",
     "privacy": "在本机处理，不上传云端",
     "formatsLoading": "正在加载可用文件格式，请稍候。",
     "formatsLabel": "支持的格式",
     "overlayTitle": "松开即可添加",
-    "overlayHint": "支持当前已启用的文档格式"
+    "overlayHint": "支持当前已启用的文档格式",
+    "alreadyQueued": "{count} 个文件已在队列中。",
+    "formatUnavailable": "{ext} 需要本机解析服务，当前不可用",
+    "serviceUnavailable": "{formats} 暂不可用（本机解析服务未启动）。",
+    "joined": "已加入当前批次。",
+    "groups": {
+      "pdf": "PDF",
+      "word": "Word",
+      "excel": "Excel",
+      "ppt": "PPT",
+      "markdown": "Markdown",
+      "text": "TXT",
+      "notebook": "Jupyter",
+      "code": "代码"
+    }
   },
   "progress": {
     "description": "已添加 {count} 份文档，等待处理。",
     "clear": "清空",
     "filesLabel": "待处理文档",
-    "fileDetails": "{size}",
-    "removeFile": "移除 {name}",
     "stagesLabel": "文档处理阶段",
-    "stages": {
-      "read": "读取分段",
-      "embed": "理解内容",
-      "write": "存入知识库",
-      "refresh": "更新索引",
-      "parse": "提取正文",
-      "model": "准备本机模型"
-    },
-    "overall": "当前文件向量化",
-    "notStarted": "待开始",
     "barLabel": "知识片段处理进度",
-    "barValue": "待开始，已处理 0 个知识片段",
-    "identified": "知识片段",
-    "unidentified": "待识别",
-    "processed": "已处理",
-    "saved": "已入库",
-    "entryCount": "{count} 条",
     "start": "开始处理"
   },
   "engine": {
     "open": "查看本地处理引擎",
     "title": "本地处理引擎",
     "close": "关闭引擎状态",
-    "model": "模型",
-    "backend": "推理后端",
-    "database": "数据库",
-    "backendNote": "使用本机 WASM 推理，自动选择 INT8。各档权重的索引独立，刷新页面后需重新导入。",
-    "quality": "Recall@5",
-    "sizeNote": "体积为 ONNX 权重文件，不含分词器。",
+    "sizeNote": "模型与文档均存储在本机，不会上传。",
     "tabs": {
       "overview": "概览",
       "models": "模型"
     },
-    "databaseValue": "内存向量索引",
-    "statusTitle": "运行状态"
+    "databaseValue": "SQLite",
+    "statusTitle": "运行详情",
+    "indexKept": "存储方式",
+    "persistent": "本机持久保存",
+    "memoryOnly": "仅限当前会话",
+    "knowledge": "已收录文档",
+    "knowledgeValue": "{count} 份",
+    "searchSpeed": "检索耗时",
+    "searchSpeedValue": "约 {seconds} 秒",
+    "noSearches": "暂无检索记录",
+    "overviewIntro": "知识库概况。文档与索引仅存储在本机。",
+    "knowledgeHint": "可用于检索的文档",
+    "keptHint": "刷新或关闭页面后保留",
+    "memoryHint": "刷新页面后需重新导入",
+    "searchSpeedHint": "最近检索的中位耗时",
+    "tip": "支持跨语言检索：可用中文查询英文文档，反之亦然。"
   },
   "backend": {
     "checking": "模型尚未初始化",
     "checkingShort": "待初始化",
-    "webgpu": "GPU 加速 · WebGPU",
-    "webgpuShort": "WebGPU",
-    "wasm": "兼容模式 · WASM",
+    "wasm": "WASM",
     "wasmShort": "WASM",
-    "bannerTitle": "本机 WASM 引擎已就绪",
-    "reasons": {
-      "unsupported": "当前浏览器不支持 WebGPU。处理会慢一些，所有功能仍可正常使用。",
-      "noAdapter": "未检测到可用的 GPU。处理会慢一些，所有功能仍可正常使用。",
-      "forced": "已通过地址参数 ?backend=wasm 强制使用兼容模式，用于测试降级路径。",
-      "course": "当前页面的处理和搜索使用同一个本地模型实例。"
-    },
-    "dismiss": "关闭提示"
+    "loading": "正在初始化模型",
+    "loadingShort": "初始化中",
+    "error": "模型初始化失败",
+    "errorShort": "初始化失败",
+    "webgpu": "WebGPU",
+    "webgpuShort": "WebGPU"
   },
   "appearance": {
     "open": "外观与主题",
@@ -215,46 +233,109 @@
     "delete": "删除",
     "lastSpace": "至少需要保留一个空间",
     "deleteTitle": "删除「{name}」？",
-    "deleteDescription": "空间里的文档、向量索引|和搜索记录|都会从这台设备上移除，|无法恢复。",
-    "collection": "空间索引",
-    "contents": "包含内容",
-    "contentsValue": "{docs} 份文档 · {queued} 份待处理",
+    "deleteDescription": "空间内的文档和搜索记录会被删除，无法恢复。",
     "deleteAction": "删除空间",
     "deleted": "已删除「{name}」",
     "renameTitle": "重命名知识空间",
     "renameAction": "保存",
-    "renamed": "已重命名为「{name}」"
+    "renamed": "已重命名为「{name}」",
+    "processing": "处理中 {current}/{total}",
+    "waiting": "排队中",
+    "documents": "文档",
+    "queuedLabel": "待处理",
+    "files": "{count} 个文件",
+    "deleteRunning": "正在处理的文件会被停止。"
   },
   "model": {
-    "cachedShort": "已缓存",
-    "notCached": "未下载",
-    "cacheTitle": "本地缓存",
+    "cachedShort": "本机可用",
     "percent": "{percent}%",
-    "remove": "移除 {precision} 缓存",
-    "persist": "固定",
+    "remove": "移除 {precision} 模型文件",
+    "persist": "开启",
     "cancelLabel": "取消下载 {precision} 模型",
     "downloadLabel": "下载 {precision} 模型（{size}）",
     "auto": "自动",
     "autoTag": "自动",
     "autoPending": "检测推理后端后确定",
     "recommended": "推荐",
-    "chooseTitle": "运行的模型",
+    "chooseTitle": "模型",
     "errorDetail": "{precision} 下载失败：{message}",
     "failedShort": "下载失败",
-    "autoSub": "当前 {precision}",
-    "sizeBaseline": "{size} · 基线",
-    "sizeRatio": "{size} · 压缩 {ratio}×",
-    "storagePin": "存储固定",
-    "pinned": "已固定",
-    "notPinned": "未固定",
+    "storagePin": "防止浏览器清理",
+    "pinned": "已开启",
+    "notPinned": "未开启",
     "retryLabel": "重新下载 {precision} 模型（{size}）",
     "downloadingPercent": "{precision} 模型已下载 {percent}%",
-    "cachedLabel": "{precision} 模型已缓存",
-    "quota": "共 {quota} 可用",
+    "cachedLabel": "{precision} 模型已在本机",
     "removeShort": "移除",
-    "cacheEmpty": "还没有缓存的模型",
-    "getShort": "下载",
-    "retryShort": "重试"
+    "retryShort": "重试",
+    "realign": "已切换到 {precision}，旧文档将在后台更新。",
+    "fp16NeedsGpu": "没有可用的 GPU，已改用 INT8。",
+    "fp16Unstable": "FP16 运行异常，已改用 INT8。",
+    "removeConfirm": "再点一次移除 {precision} 模型文件",
+    "removeConfirmShort": "确认移除",
+    "removeFailed": "{precision} 移除失败：{message}",
+    "getSize": "下载 {size}",
+    "storageTitle": "存储占用",
+    "modelFiles": "模型文件",
+    "browserStorage": "文档与索引",
+    "inUse": "使用中",
+    "state": {
+      "downloading": "下载中 {percent}%",
+      "failed": "下载失败",
+      "missing": "未下载",
+      "here": "已下载",
+      "loading": "初始化中",
+      "ready": "已就绪",
+      "initFailed": "初始化失败"
+    },
+    "about": {
+      "auto": "根据设备能力自动选择：支持显卡加速时使用 FP16，否则使用 INT8。适用于大多数情况。",
+      "FP16": "半精度模型，在显卡上运行，语义理解精度更高。文件较大，需设备与浏览器支持显卡加速。",
+      "INT8": "量化精简模型，体积约为 FP16 的一半，在处理器上运行，兼容所有设备。"
+    },
+    "useThis": "使用此模型",
+    "useAuto": "使用自动",
+    "switchNote": "切换后立即初始化，后续导入与检索无需等待。",
+    "lockedNote": "处理文档或下载期间无法切换或移除。",
+    "recheck": "重新检查",
+    "listIntro": "模型用于理解问题与文档内容。如不确定，请选择“自动”。",
+    "plain": {
+      "auto": "根据设备自动选择",
+      "FP16": "精度更高，需显卡加速",
+      "INT8": "体积更小，兼容所有设备"
+    },
+    "status": {
+      "downloading": "正在下载（{percent}%）。",
+      "failed": "下载未完成，可重试。",
+      "missing": "尚未下载，需要 {size}。",
+      "here": "已下载，可直接使用。",
+      "loading": "正在初始化，请稍候。",
+      "ready": "已就绪，当前正在使用。",
+      "initFailed": "初始化失败，建议改用其他模型。"
+    },
+    "viewTarget": "查看 {precision}",
+    "recheckHint": "重新扫描本机的模型文件",
+    "recheckFolderHint": "将模型文件放入 {folder} 目录后，点击刷新",
+    "facts": {
+      "size": "文件大小",
+      "runsOn": "运行设备",
+      "bestFor": "适用于",
+      "thisComputer": "本机",
+      "now": "当前使用"
+    },
+    "runsOn": {
+      "webgpu": "显卡（GPU）",
+      "wasm": "处理器（CPU）"
+    },
+    "bestFor": {
+      "FP16": "支持显卡加速的设备",
+      "INT8": "所有设备"
+    },
+    "device": {
+      "webgpu": "支持显卡加速",
+      "wasm": "不支持显卡加速",
+      "checking": "检测中"
+    }
   },
   "perf": {
     "seconds": "{value} s",
@@ -273,7 +354,10 @@
       },
       "query": {
         "embed": "查询向量化",
-        "total": "查询总耗时"
+        "total": "查询总耗时",
+        "lexical": "关键词检索",
+        "rerank": "精排",
+        "fused": "首批结果"
       },
       "db": {
         "search": "向量检索"
@@ -289,14 +373,17 @@
         "embed": "分段并生成向量的耗时、知识块数量"
       },
       "index": {
-        "write": "原子写入本机内存索引的耗时"
+        "write": "单事务写入 SQLite（向量与全文索引）的耗时"
       },
       "query": {
         "embed": "单次问题生成向量的耗时",
-        "total": "从提交问题到结果准备完成的耗时"
+        "total": "从提交问题到结果准备完成的耗时",
+        "lexical": "输入时 SQLite FTS5 关键词检索的耗时",
+        "rerank": "交叉编码器为候选打分的耗时、候选数量",
+        "fused": "提交问题到首批结果（向量 + 关键词融合）的耗时"
       },
       "db": {
-        "search": "在当前空间按余弦相似度排序的耗时"
+        "search": "向量 Top-20、BM25 Top-20 与倒数秩融合的耗时"
       }
     },
     "logTitle": "计时日志",
@@ -309,7 +396,8 @@
     "showRecent": "只看最近 {count} 条",
     "guide": "阶段说明",
     "guideContext": "每条记录附带推理后端与模型精度。",
-    "export": "导出 CSV"
+    "export": "导出 CSV",
+    "clearConfirm": "再点一次清空计时日志"
   },
   "runtime": {
     "title": "运行环境",
@@ -317,17 +405,20 @@
     "model": "模型权重",
     "vector": "向量维度",
     "dimensions": "{count} 维",
-    "database": "存储与检索"
+    "database": "数据库",
+    "thread": "运行位置",
+    "threads": {
+      "worker": "后台线程",
+      "inline": "页面主线程"
+    }
   },
   "kb": {
-    "extensionManifestError": "无法加载格式清单，仍可导入 TXT。",
-    "memoryNote": "各档权重分别保存当前页面的索引，刷新后需重新导入。",
-    "extensionError": "扩展 {name} 加载失败，TXT 仍可使用。",
-    "done": "已完成",
-    "processing": "处理中…",
-    "searching": "正在本机检索…",
-    "noResults": "没有可显示的结果，请先导入文档。",
-    "score": "余弦相似度",
+    "extensionManifestError": "Markdown 扩展加载失败。",
+    "memoryNote": "索引保存在本机 SQLite 中，刷新后仍可检索；精度切换后会在空闲时自动对齐。",
+    "extensionError": "扩展「{name}」加载失败。",
+    "searching": "正在检索…",
+    "noResults": "这个空间还没有文档。",
+    "score": "相关度",
     "source": "查看原文",
     "sourceTitle": "来源原文",
     "remove": "删除文档",
@@ -337,7 +428,7 @@
       "empty_document": "没有可处理的正文。",
       "parse_failed": "文件损坏、格式不符或无法解析。",
       "model_failed": "本机模型加载或推理失败，请确认资源可用后重试。",
-      "file_too_large": "文件超限：TXT/Markdown 最多 2 MiB，PDF/Office 最多 20 MiB；解压内容和页数另有限制。",
+      "file_too_large": "文件太大（文本 2 MB，PDF/Office 20 MB 以内）。",
       "space_deleted": "目标空间已删除。",
       "invalid_embedding": "模型输出无效，请重试。",
       "token_limit": "文本无法在模型长度限制内分块。",
@@ -345,14 +436,198 @@
       "empty_query": "请输入问题。",
       "query_too_long": "问题最多 1000 个字符。",
       "encrypted_document": "文件已加密，请先解除密码后重试。",
-      "ocr_required": "包含无文字层的扫描页，尚未接入 OCR，整份文件未入库。",
-      "doc_service_unavailable": "旧版 DOC 本地解析服务不可用，请使用 npm run dev 或发行版启动器。"
+      "ocr_required": "含扫描页，暂不支持 OCR。",
+      "doc_service_unavailable": "DOC 解析服务未启动。",
+      "unknown": "处理失败，请检查文件后重试。",
+      "cancelled": "已停止处理。"
     },
-    "retryHint": "文件已保留，点击开始处理重试。",
-    "batch": "批次文件 {current} / {total}",
-    "encoded": "已编码 {current} / {total}",
     "pdfWarning": "仅提取文字层；图片内容未进行 OCR。",
     "formulaWarning": "部分公式没有已保存结果，已标注对应单元格。",
-    "documentWarning": "部分内容有限制，查看原文定位提示。"
+    "scoreHint": "相关度",
+    "noMatches": "没有找到，换个说法试试。",
+    "searchingBusy": "正在检索…",
+    "searchingWarmup": "正在加载检索模型，首次检索稍慢…",
+    "expand": "展开全文",
+    "collapse": "收起",
+    "notPersistent": "本地存储不可用，本次索引不会保存。",
+    "indexCleared": "向量已改为 768 维，旧的索引已清空，请重新导入文档。"
+  },
+  "guide": {
+    "trigger": "工作原理",
+    "title": "工作原理",
+    "steps": {
+      "extract": {
+        "title": "解析版面",
+        "text": "提取正文与页码、标题。"
+      },
+      "chunk": {
+        "title": "父子切片",
+        "text": "按标题和段落切成片段。"
+      },
+      "embed": {
+        "title": "生成向量",
+        "text": "本机模型生成向量并存入本地索引。"
+      },
+      "search": {
+        "title": "混合检索",
+        "text": "语义 + 关键词检索，再精排。"
+      }
+    },
+    "precisionNote": "当前精度 {precision}",
+    "memoryNote": "数据只保存在本机。"
+  },
+  "library": {
+    "addedAt": "{time} 入库",
+    "delete": "删除 {name}",
+    "confirmDelete": "再次点击确认删除 {name}",
+    "confirmShort": "确认删除",
+    "warningCount": "{count} 条解析提示",
+    "coverage": {
+      "pages": "{count} 页",
+      "slides": "{count} 张幻灯片",
+      "sheets": "{count} 个工作表",
+      "tables": "{count} 个表格",
+      "cells": "{count} 个单元格"
+    },
+    "warnings": {
+      "pdfImages": "第 {pages} 页的图片文字未识别。",
+      "formulas": "公式单元格 {cells} 没有已保存的计算结果。",
+      "more": " 等 {count} 个"
+    },
+    "filterPlaceholder": "按名称查找",
+    "filterLabel": "按文件名查找",
+    "sortLabel": "排序",
+    "sort": {
+      "recent": "最近添加",
+      "name": "按名称",
+      "size": "按大小"
+    },
+    "formatsLabel": "按格式筛选",
+    "allFormats": "全部",
+    "selectAll": "全选",
+    "selectNone": "取消全选",
+    "selectedCount": "已选 {count} 份",
+    "deleteSelected": "删除",
+    "cancelSelection": "取消",
+    "select": "选择 {name}",
+    "noMatch": "没有匹配的文档"
+  },
+  "pipeline": {
+    "stages": {
+      "read": "读取文件",
+      "parse": "提取正文",
+      "model": "加载模型",
+      "chunk": "切分片段",
+      "embed": "生成向量",
+      "write": "写入索引"
+    },
+    "state": {
+      "pending": "待开始",
+      "current": "进行中",
+      "done": "完成",
+      "error": "失败",
+      "cancelled": "已停止",
+      "skipped": "跳过",
+      "waiting": "等待中"
+    },
+    "result": {
+      "done": "已入库",
+      "duplicate": "已跳过",
+      "error": "失败",
+      "cancelled": "已停止",
+      "scheduled": "排队中",
+      "pending": "待处理"
+    },
+    "detail": {
+      "read": "读取文件",
+      "parse": "提取正文",
+      "model": "加载 {precision} 模型",
+      "download": "下载模型 {percent}",
+      "chunk": "切分片段",
+      "embed": "{current} / {total}",
+      "write": "写入索引",
+      "parsePages": "第 {current} / {total} 页"
+    },
+    "idle": "未开始",
+    "batch": "本批 {current} / {total}",
+    "batchLabel": "本批处理进度",
+    "stats": {
+      "files": "文件",
+      "saved": "已入库",
+      "unfinished": "未完成",
+      "docs": "{count} 份"
+    },
+    "finished": "完成：入库 {done}，重复 {duplicates}，失败 {failed}",
+    "toastDone": "已入库 {done} 份文档",
+    "toastPartial": "已入库 {done} 份，{failed} 份失败",
+    "idleNote": "等待处理",
+    "parallel": "另有 {parsing} 个在解析",
+    "parsedWaiting": "{parsed} 个已解析，排队入库"
+  },
+  "queue": {
+    "status": {
+      "pending": "待处理",
+      "scheduled": "排队中",
+      "embedding": "生成向量 {current} / {total}",
+      "done": "已入库 · {count} 个片段",
+      "duplicate": "重复，已跳过",
+      "error": "处理失败",
+      "cancelled": "已停止",
+      "parsing": "解析中",
+      "parsed": "已解析，排队入库",
+      "parsingPages": "提取正文 {current}/{total} 页"
+    },
+    "fileProgress": "{name} 的处理进度",
+    "retry": "重试",
+    "retryFile": "重试 {name}",
+    "removeFile": "移除 {name}",
+    "join": "加入本批 · {count} 份",
+    "running": "正在处理 {current} / {total}",
+    "queueBehind": "排队处理 {count} 份",
+    "waitFor": "等待「{name}」完成",
+    "retryCount": "重试 {count} 份",
+    "allDone": "全部已处理",
+    "clearFinished": "清除已完成",
+    "cancel": "停止处理",
+    "cancelShort": "停止",
+    "parallelHint": "{count} 个文件同时解析中"
+  },
+  "reader": {
+    "text": "提取文本",
+    "prev": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {page} / {pages} 页",
+    "loading": "正在打开原文…",
+    "failed": "原文打开失败。",
+    "moreLines": "… 还有 {count} 行未显示",
+    "previews": {
+      "pdf": "原页面",
+      "docx": "文档预览",
+      "sheet": "表格预览",
+      "slides": "幻灯片",
+      "code": "源码"
+    },
+    "previewFailed": "无法生成预览，可切换到提取文本查看。",
+    "sheets": "工作表",
+    "slide": "第 {number} 张",
+    "closeHint": "关闭（Esc）",
+    "pages": "页码",
+    "prevPage": "上一页",
+    "nextPage": "下一页",
+    "pageInput": "跳转到页",
+    "pageTotal": "/ {pages} 页",
+    "slideTotal": "/ {pages} 张",
+    "hits": "命中",
+    "hitOf": "命中 {current} / {total}",
+    "prevHit": "上一处命中",
+    "nextHit": "下一处命中"
+  },
+  "categories": {
+    "all": "全部",
+    "document": "文档",
+    "sheet": "表格",
+    "slides": "演示",
+    "text": "文本",
+    "code": "代码"
   }
 }

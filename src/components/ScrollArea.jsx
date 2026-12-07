@@ -29,19 +29,31 @@ export function ScrollArea({ as: Tag = 'div', className, viewportClassName, view
     let frame = 0;
     let idle = 0;
 
+    // Runs every scroll frame: only what changed is written. Re-writing the same data-* values
+    // and height each frame invalidated style (the thumb rules use :has()) and the thumb's
+    // layout on every frame of a scroll.
+    const set = (name, value) => { if (wrapper.dataset[name] !== value) wrapper.dataset[name] = value; };
+    let height = '';
+    const setHeight = (value) => { if (value !== height) { height = value; thumb.style.height = value; } };
     const update = () => {
       frame = 0;
+      // Reads first, writes after: reading after a write would force an extra layout.
       const { scrollHeight, clientHeight, scrollTop } = viewport;
+      const offset = thumb.offsetTop;
       const range = scrollHeight - clientHeight;
       const overflow = range > 1;
-      wrapper.dataset.overflow = String(overflow);
-      wrapper.dataset.above = String(overflow && scrollTop > 1);
-      wrapper.dataset.below = String(overflow && scrollTop < range - 1);
-      if (!overflow) return;
-      const track = clientHeight - INSET * 2;
+      set('overflow', String(overflow));
+      set('above', String(overflow && scrollTop > 1));
+      set('below', String(overflow && scrollTop < range - 1));
+      // Nothing to scroll any more (content removed or shrunk): the thumb goes away entirely.
+      if (!overflow) { setHeight('0px'); return; }
+      // A thumb that starts lower (the page's, below the top bar) has that much less track:
+      // otherwise at the bottom it reaches past the area, which makes every box around it
+      // scrollable (and a scrollIntoView then moved the whole page, sidebar included).
+      const track = clientHeight - INSET * 2 - offset;
       const size = Math.max(28, (track * clientHeight) / scrollHeight);
       metrics.current = { track, size, range };
-      thumb.style.height = `${size}px`;
+      setHeight(`${Math.round(size * 10) / 10}px`);
       thumb.style.transform = `translate3d(0, ${INSET + ((track - size) * scrollTop) / range}px, 0)`;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -54,9 +66,21 @@ export function ScrollArea({ as: Tag = 'div', className, viewportClassName, view
 
     viewport.addEventListener('scroll', onScroll, { passive: true });
     viewport.addEventListener('input', schedule);
+    // The viewport's own size and its children's: content that grows or shrinks in place (an
+    // excerpt opening, a warning list) changes the overflow without any node being added.
     const resize = new ResizeObserver(schedule);
     resize.observe(viewport);
-    const mutations = new MutationObserver(schedule);
+    let watched = [];
+    const watchChildren = () => {
+      for (const child of watched) resize.unobserve(child);
+      watched = [...viewport.children];
+      for (const child of watched) resize.observe(child);
+    };
+    watchChildren();
+    const mutations = new MutationObserver((records) => {
+      if (records.some((record) => record.type === 'childList' && record.target === viewport)) watchChildren();
+      schedule();
+    });
     mutations.observe(viewport, { childList: true, subtree: true, characterData: true });
     update();
     return () => {

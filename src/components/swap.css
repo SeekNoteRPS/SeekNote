@@ -1,0 +1,24 @@
+/* Swap.jsx: the views share one grid cell, each a column that fills it. Only while they
+   slide is the box clipped, so focus rings at its edges show the rest of the time. */
+.swap {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.swap.is-sliding {
+  overflow: clip;
+}
+
+.swap-view {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.swap-view[inert] {
+  pointer-events: none;
+}

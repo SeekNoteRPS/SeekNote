@@ -110,3 +110,104 @@ export function extractXlsx(bytes) {
   });
   return { sections };
 }
+
+// ---------- Slide preview (reader only; not used for indexing) ----------
+// Slide size, and per slide its text boxes and pictures with positions as fractions of the
+// slide (placeholders without their own position take it from the slide layout), font sizes
+// in points, and picture bytes with their MIME type. Pictures are capped in size and count.
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp', svg: 'image/svg+xml' };
+const MAX_PICTURE_BYTES = 8 * 1024 ** 2;
+const MAX_PICTURES = 400;
+function previewArchive(bytes) {
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new KnowledgeError('parse_failed', 'Not an Office ZIP document');
+  let size = 0;
+  return unzipSync(bytes, { filter: (entry) => {
+    const media = /^ppt\/media\/[^/]+\.([a-z0-9]+)$/i.exec(entry.name);
+    if (!/\.xml$|\.rels$/.test(entry.name) && !(media && IMAGE_TYPES[media[1].toLowerCase()] && entry.originalSize <= MAX_PICTURE_BYTES)) return false;
+    size += entry.originalSize;
+    if (size > 160 * 1024 ** 2) throw new KnowledgeError('file_too_large', 'Expanded presentation exceeds preview limit');
+    return true;
+  } });
+}
+const resolvePart = (base, target) => {
+  if (!target || /^[a-z]+:/i.test(target)) return null;
+  const parts = (target.startsWith('/') ? target.slice(1) : `${base.split('/').slice(0, -1).join('/')}/${target}`).split('/');
+  const out = [];
+  for (const part of parts) { if (part === '..') out.pop(); else if (part && part !== '.') out.push(part); }
+  return out.join('/');
+};
+const relsOf = (zip, part) => {
+  const path = `${part.split('/').slice(0, -1).join('/')}/_rels/${part.split('/').at(-1)}.rels`;
+  return zip[path] ? new Map(find(xml(zip, path), 'Relationship').map((r) => [attrs(r)['@_Id'], { target: resolvePart(part, attrs(r)['@_Target']), type: attrs(r)['@_Type'] ?? '' }])) : new Map();
+};
+function boxOf(node) {
+  const xfrm = find(children(node), 'xfrm')[0];
+  if (!xfrm) return null;
+  const off = attrs(find(children(xfrm), 'off')[0]);
+  const ext = attrs(find(children(xfrm), 'ext')[0]);
+  if (off['@_x'] === undefined || ext['@_cx'] === undefined) return null;
+  return [Number(off['@_x']), Number(off['@_y']), Number(ext['@_cx']), Number(ext['@_cy'])];
+}
+const placeholderOf = (shape) => { const ph = find(children(shape), 'ph')[0]; return ph ? { type: attrs(ph)['@_type'] ?? 'body', idx: attrs(ph)['@_idx'] ?? null } : null; };
+function layoutBoxes(zip, layoutPart) {
+  const boxes = [];
+  if (!layoutPart || !zip[layoutPart]) return boxes;
+  for (const shape of find(xml(zip, layoutPart), 'sp')) {
+    const ph = placeholderOf(shape);
+    const box = boxOf(shape);
+    if (ph && box) boxes.push({ ...ph, box });
+  }
+  return boxes;
+}
+function paragraphsOf(shape) {
+  return find(children(shape), 'p').map((p) => {
+    const size = find(children(p), 'rPr').map((r) => Number(attrs(r)['@_sz'])).find((v) => v > 0);
+    const level = Number(attrs(find(children(p), 'pPr')[0])['@_lvl'] ?? 0);
+    return { text: text(children(p)).trim(), size: size ? size / 100 : null, level };
+  }).filter((p) => p.text);
+}
+export function extractPptxPreview(bytes) {
+  const zip = previewArchive(bytes);
+  const presentationPart = 'ppt/presentation.xml';
+  const presentation = xml(zip, presentationPart);
+  const sz = attrs(find(presentation, 'sldSz')[0]);
+  const width = Number(sz['@_cx']) || 12192000;
+  const height = Number(sz['@_cy']) || 6858000;
+  const rels = relsOf(zip, presentationPart);
+  const raw = strFromU8(zip[presentationPart]);
+  const order = [...raw.matchAll(/<p:sldId\b[^>]*\br:id=["']([^"']+)["'][^>]*\/?\s*>/g)].map((m) => m[1]);
+  const frac = ([x, y, w, h]) => [x / width, y / height, w / width, h / height].map((v) => Math.round(v * 10000) / 10000);
+  let pictureCount = 0;
+  const slides = order.map((rid, index) => {
+    const part = rels.get(rid)?.target;
+    if (!part || !zip[part]) return { number: index + 1, texts: [], pictures: [] };
+    const nodes = xml(zip, part);
+    const slideRels = relsOf(zip, part);
+    const layout = [...slideRels.values()].find((r) => r.type.endsWith('/slideLayout'))?.target;
+    const inherited = layoutBoxes(zip, layout);
+    const texts = [];
+    for (const shape of find(nodes, 'sp')) {
+      const paragraphs = paragraphsOf(shape);
+      if (!paragraphs.length) continue;
+      const ph = placeholderOf(shape);
+      const own = boxOf(shape);
+      const from = !own && ph ? (inherited.find((b) => ph.idx !== null && b.idx === ph.idx) ?? inherited.find((b) => b.type === ph.type || (['title', 'ctrTitle'].includes(ph.type) && ['title', 'ctrTitle'].includes(b.type)))) : null;
+      const box = own ?? from?.box ?? null;
+      texts.push({ title: Boolean(ph && ['title', 'ctrTitle'].includes(ph.type)), box: box ? frac(box) : null, paragraphs });
+    }
+    const pictures = [];
+    for (const pic of find(nodes, 'pic')) {
+      if (pictureCount >= MAX_PICTURES) break;
+      const embed = attrs(find(children(pic), 'blip')[0])['@_embed'];
+      const target = slideRels.get(embed)?.target;
+      const ext = /\.([a-z0-9]+)$/i.exec(target ?? '')?.[1]?.toLowerCase();
+      if (!target || !zip[target] || !IMAGE_TYPES[ext]) continue;
+      const box = boxOf(pic);
+      pictures.push({ box: box ? frac(box) : [0.1, 0.25, 0.8, 0.65], mime: IMAGE_TYPES[ext], bytes: zip[target], alt: attrs(find(children(pic), 'cNvPr')[0])['@_descr'] ?? '' });
+      pictureCount += 1;
+    }
+    return { number: index + 1, texts, pictures };
+  });
+  // Points per slide width, so the page can scale font sizes with the slide.
+  return { width, height, widthPt: width / 12700, slides };
+}

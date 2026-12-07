@@ -126,6 +126,12 @@
     "source": "git+https://github.com/rolldown/plugins.git"
   },
   {
+    "name": "@sqlite.org/sqlite-wasm",
+    "version": "3.50.4-build1",
+    "license": "Apache-2.0",
+    "source": "git+https://github.com/sqlite/sqlite-wasm.git"
+  },
+  {
     "name": "@types/node",
     "version": "26.6.6",
     "license": "MIT",
@@ -156,6 +162,12 @@
     "source": "git://github.com/brianloveswords/buffer-crc32.git"
   },
   {
+    "name": "core-util-is",
+    "version": "1.0.3",
+    "license": "MIT",
+    "source": "git://github.com/isaacs/core-util-is"
+  },
+  {
     "name": "define-data-property",
     "version": "1.1.4",
     "license": "MIT",
@@ -172,6 +184,12 @@
     "version": "2.1.2",
     "license": "Apache-2.0",
     "source": "git://github.com/lovell/detect-libc.git"
+  },
+  {
+    "name": "docx-preview",
+    "version": "0.4.1",
+    "license": "Apache-2.0",
+    "source": "git+https://github.com/VolodymyrBaydalka/docxjs.git"
   },
   {
     "name": "es-define-property",
@@ -258,10 +276,46 @@
     "source": "git+https://github.com/inspect-js/has-property-descriptors.git"
   },
   {
+    "name": "highlight.js",
+    "version": "11.12.0",
+    "license": "BSD-3-Clause",
+    "source": "git://github.com/highlightjs/highlight.js.git"
+  },
+  {
+    "name": "immediate",
+    "version": "3.0.6",
+    "license": "MIT",
+    "source": "git://github.com/calvinmetcalf/immediate.git"
+  },
+  {
+    "name": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+    "source": "git://github.com/isaacs/inherits"
+  },
+  {
     "name": "is-unsafe",
     "version": "2.0.3",
     "license": "MIT",
     "source": "https://github.com/NaturalIntelligence/is-unsafe"
+  },
+  {
+    "name": "isarray",
+    "version": "1.0.0",
+    "license": "MIT",
+    "source": "git://github.com/juliangruber/isarray.git"
+  },
+  {
+    "name": "jszip",
+    "version": "3.10.2",
+    "license": "(MIT OR GPL-3.0-or-later)",
+    "source": "https://github.com/Stuk/jszip.git"
+  },
+  {
+    "name": "lie",
+    "version": "3.3.0",
+    "license": "MIT",
+    "source": "https://github.com/calvinmetcalf/lie.git"
   },
   {
     "name": "lightningcss",
@@ -318,6 +372,12 @@
     "source": "https://github.com/Microsoft/onnxruntime.git"
   },
   {
+    "name": "pako",
+    "version": "1.0.11",
+    "license": "(MIT AND Zlib)",
+    "source": "nodeca/pako"
+  },
+  {
     "name": "path-expression-matcher",
     "version": "1.6.2",
     "license": "MIT",
@@ -372,6 +432,12 @@
     "source": "postcss/postcss"
   },
   {
+    "name": "process-nextick-args",
+    "version": "2.0.1",
+    "license": "MIT",
+    "source": "https://github.com/calvinmetcalf/process-nextick-args.git"
+  },
+  {
     "name": "protobufjs",
     "version": "7.6.6",
     "license": "BSD-3-Clause",
@@ -390,10 +456,22 @@
     "source": "https://github.com/react/react.git"
   },
   {
+    "name": "readable-stream",
+    "version": "2.3.8",
+    "license": "MIT",
+    "source": "git://github.com/nodejs/readable-stream"
+  },
+  {
     "name": "rolldown",
     "version": "1.2.15",
     "license": "MIT",
     "source": "git+https://github.com/rolldown/rolldown.git"
+  },
+  {
+    "name": "safe-buffer",
+    "version": "5.1.2",
+    "license": "MIT",
+    "source": "git://github.com/feross/safe-buffer.git"
   },
   {
     "name": "saxes",
@@ -420,6 +498,12 @@
     "source": "sindresorhus/serialize-error"
   },
   {
+    "name": "setimmediate",
+    "version": "1.0.5",
+    "license": "MIT",
+    "source": "YuzuJS/setImmediate"
+  },
+  {
     "name": "sharp",
     "version": "0.35.5",
     "license": "Apache-2.0",
@@ -430,6 +514,12 @@
     "version": "1.2.2",
     "license": "BSD-3-Clause",
     "source": "7rulnik/source-map-js"
+  },
+  {
+    "name": "string_decoder",
+    "version": "1.1.1",
+    "license": "MIT",
+    "source": "git://github.com/nodejs/string_decoder.git"
   },
   {
     "name": "strnum",
@@ -454,6 +544,12 @@
     "version": "8.9.0",
     "license": "MIT",
     "source": "git+https://github.com/nodejs/undici.git"
+  },
+  {
+    "name": "util-deprecate",
+    "version": "1.0.2",
+    "license": "MIT",
+    "source": "git://github.com/TooTallNate/util-deprecate.git"
   },
   {
     "name": "vite",

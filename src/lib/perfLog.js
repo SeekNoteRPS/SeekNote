@@ -8,12 +8,12 @@
 // model.read      reading the cached model files back                      bytes
 // model.load      creating the inference session
 // doc.embed       chunking + passage embedding of one import               items (chunks)
-// index.write     writing to seekdb until the index refresh completes      items
+// index.write     committing one document to the in-memory index           items
 // query.embed     embedding one query
-// db.search       one seekdb hybrid search
+// db.search       one cosine-similarity search in the active space
 // query.total     submit → results ready to display
 // Every entry also carries backend and precision.
-export const STAGES = ['model.download', 'model.read', 'model.load', 'doc.embed', 'index.write', 'query.embed', 'db.search', 'query.total'];
+export const STAGES = ['model.download', 'model.load', 'doc.embed', 'index.write', 'query.lexical', 'query.embed', 'db.search', 'query.fused', 'query.rerank', 'query.total'];
 const STORAGE_KEY = 'seeknote:perf-log';
 const LIMIT = 500;
 const listeners = new Set();
@@ -40,8 +40,12 @@ export function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
+// Inside the engine worker there is no localStorage: entries are forwarded to the page instead.
+let sink = null;
+export function setRecordSink(next) { sink = next; }
 // entry: { stage, ms, backend, precision, bytes?, items?, space? }
 export function record(entry) {
+  if (sink) { sink(entry); return; }
   entries = [{ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, at: Date.now(), ...entry }, ...entries].slice(0, LIMIT);
   persist();
 }
