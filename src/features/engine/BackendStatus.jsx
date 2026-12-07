@@ -1,9 +1,10 @@
 import { t } from '../../i18n/index.js';
 import { cx } from '../../lib/format.js';
 
-export const backendDotClass = (backend) => ({ checking: 'status-dot--busy', webgpu: 'status-dot--accent', wasm: 'status-dot--accent' })[backend];
+// backend: 'checking' (no session yet) · 'loading' (initializing) · 'wasm' (session ready) · 'error'
+export const backendDotClass = (backend) => ({ loading: 'status-dot--busy', wasm: 'status-dot--accent', error: 'status-dot--warn' })[backend];
 
-// Shows which inference backend this device will use (WebGPU preferred, WASM fallback).
+// Inference backend state of the local engine.
 export function BackendStatus({ probe, short = false, className }) {
   return (
     <span className={cx('backend-status', className)}>

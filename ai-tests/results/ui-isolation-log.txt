@@ -1,7 +1,0 @@
-UI ready
-Files queued
-Started
-Batch completed
-Search complete
-All mixed-batch format queries passed
-UI precision and knowledge-space switch isolation passed

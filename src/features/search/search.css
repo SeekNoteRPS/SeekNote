@@ -39,13 +39,10 @@
 .hero-chip--status {
     background: var(--surface);
     color: var(--muted);
-    box-shadow: 0 0 0 1px var(--hairline), var(--elev-1);
-    transition: transform var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+    box-shadow: 0 0 0 1px var(--outline, var(--hairline)), var(--elev-1);
+    transition: box-shadow var(--dur-2) var(--ease-standard);
 }
 
-.hero-chip--status:active {
-    transform: scale(.97);
-}
 
 .hero-chip--status .icon {
     color: var(--accent);
@@ -82,7 +79,7 @@
     gap: var(--space-3);
     width: min(100%, 640px);
     padding: 5px 5px 5px var(--space-5);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--elev-2), 0 0 0 1px var(--border-strong);
     text-align: left;
@@ -161,25 +158,14 @@
     padding: 0 var(--space-3);
     border-radius: var(--radius-sm);
     background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--border);
+    box-shadow: inset 0 0 0 1px var(--outline, var(--border));
     color: var(--text);
     font-size: var(--text-sm);
     white-space: nowrap;
-    transition: box-shadow var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+    transition: box-shadow var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard);
 }
 
-.chip:active {
-    transform: scale(.96);
-}
 
-@media (hover: hover) and (pointer: fine) {
-    .chip:hover {
-        box-shadow: inset 0 0 0 1px var(--accent-border);
-        color: var(--accent-strong);
-    }
-
-
-}
 
 @media (max-width: 640px) {
     .hero {
@@ -374,5 +360,191 @@
 
     .search-hint {
         font-size: var(--text-sm);
+    }
+}
+
+/* ---------- Suggestions: long questions are shortened, full text on hover ---------- */
+.chip>span {
+    max-width: 26ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chip:disabled {
+    opacity: .6;
+}
+
+/* Phones: the swipeable row fades out at its edges, so it reads as "more this way" */
+@media (max-width: 640px) {
+    .search-suggest {
+        mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter) - 24px), transparent);
+    }
+
+    .chip>span {
+        max-width: 20ch;
+    }
+}
+
+/* Search in progress: the arrow nudges while the query is embedded and ranked */
+.search-form .button.is-searching {
+    opacity: .85;
+}
+
+.search-form .button.is-searching .icon {
+    animation: search-nudge 900ms var(--ease-standard) infinite;
+}
+
+@keyframes search-nudge {
+    50% {
+        transform: translate3d(3px, 0, 0);
+    }
+}
+
+/* Suggestion row and its fallback hint occupy the same single line, so the page below never
+   moves when suggestions appear, change or disappear. */
+.search-suggest,
+.search-hint {
+    flex-wrap: nowrap;
+    height: 32px;
+    margin-top: var(--space-4);
+    overflow: hidden;
+}
+
+.search-suggest .chip {
+    max-width: 220px;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.search-suggest .chip>span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Suggestions: a refresh swaps the set; new chips rise in with a short stagger and the
+   refresh icon turns once (both small elements, so movement is cheap). */
+.suggest-chip {
+    animation: chip-in var(--dur-base) var(--ease-decelerate) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes chip-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(.96);
+    }
+}
+
+.search-suggest .suggest-refresh {
+    flex-shrink: 0;
+    color: var(--muted);
+}
+
+.search-suggest .suggest-refresh .icon {
+    animation: refresh-turn var(--dur-slow) var(--ease-standard) both;
+}
+
+@keyframes refresh-turn {
+    from {
+        transform: rotate(-200deg);
+    }
+}
+
+:root[data-motion="reduce"] .suggest-chip,
+:root[data-motion="reduce"] .suggest-refresh .icon {
+    animation: none;
+}
+
+/* Simplified: chips fade in without scaling; the refresh icon doesn't spin. */
+.suggest-chip {
+    animation-name: fade-in;
+    animation-duration: var(--dur-fast);
+}
+
+.search-suggest .suggest-refresh .icon {
+    animation: none;
+}
+
+/* ---------- Suggestion row: [label] [⟳] [chips ………………] ----------
+   The label and the refresh button sit together at the start, so the chips get the rest of the
+   row (no space kept free at its end); only the chips change. A refresh: old chips fade out, the button turns
+   once (it is the loading indicator), the new chips fade in. Nothing else in the row moves. */
+.search-suggest {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-2);
+    width: min(100%, max(520px, 61.8cqi));
+    max-width: none;
+    padding-inline: 4px;
+}
+
+.suggest-set {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    height: 32px;
+    overflow: hidden;
+}
+
+/* Each chip gets at most an equal share of the row (--n chips): short ones keep their full
+   text, only long headings are shortened (full text on hover). */
+.suggest-set .chip {
+    flex-shrink: 0;
+    max-width: min(220px, calc((100% - (var(--n, 3) - 1) * var(--space-2)) / var(--n, 3)));
+}
+
+.suggest-set.is-leaving .suggest-chip {
+    animation: chip-out var(--dur-fast) var(--ease-standard) forwards;
+}
+
+@keyframes chip-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.search-suggest .suggest-refresh.is-loading .icon {
+    animation: refresh-spin var(--dur-slow) var(--ease-calm);
+}
+
+@keyframes refresh-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.suggest-refresh.is-loading {
+    color: var(--text);
+}
+
+:root[data-motion="reduce"] .suggest-set.is-leaving .suggest-chip,
+:root[data-motion="reduce"] .search-suggest .suggest-refresh.is-loading .icon {
+    animation: none;
+}
+
+/* Phones: the chips scroll sideways between the fixed label and button, fading at the right */
+@media (max-width: 640px) {
+    .search-suggest {
+        width: 100%;
+        margin-inline: 0;
+        padding: 0;
+        overflow: visible;
+        mask-image: none;
+        scroll-snap-type: none;
+    }
+
+    .suggest-set {
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    }
+
+    /* swipeable here: chips keep their natural width (the span's 20ch cap still applies) */
+    .suggest-set .chip {
+        max-width: none;
     }
 }

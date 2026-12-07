@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx, prefersReducedMotion } from '../lib/format.js';
+import { BASE, EASE, KEYFRAMES } from '../lib/motion.js';
 import './dialog.css';
 import { Icon } from './Icon.jsx';
 import { Phrases } from './Phrases.jsx';
@@ -19,41 +20,109 @@ if (typeof document !== 'undefined') {
 }
 const markToggle = () => { lastToggle = performance.now(); };
 
-// Native <dialog> (focus trap, Esc, top layer) driven by React state, with an exit animation.
-export function Dialog({ open, onClose, onAfterClose, titleId, className, children }) {
+// Motion by kind (lib/motion.js): centred dialogs pop (grow out on open, shrink back in on
+// close), phone sheets rise from the bottom edge, the full-screen reader fades (a page-sized
+// scale reads as a jolt; its document fades in separately once rendered). The backdrop fades.
+// Closing plays the same motion backwards from wherever it is.
+// The first frame (1% opacity) is held while the dialog is laid out and painted once, so a
+// slow first paint can't make the motion jump (the stutter / jump on first open).
+const SHEET = '(max-width: 560px)';
+const kindOf = (dialog) => (dialog.classList.contains('dialog--reader') ? 'fade' : matchMedia(SHEET).matches ? 'sheet' : 'pop');
+const OPEN_MS = BASE;
+const CLOSE_MS = BASE;
+
+// Native <dialog> (focus trap, Esc, top layer) driven by React state.
+// lazy: content is rendered only while open (and during the exit animation), so a closed
+// dialog with live content (the timing log) costs nothing on every page update.
+export function Dialog({ open, onClose, onAfterClose, titleId, className, lazy = false, children }) {
   const ref = useRef(null);
   const afterClose = useRef(onAfterClose);
   const opener = useRef(null);
+  const motion = useRef(null);
+  const [mounted, setMounted] = useState(open);
   afterClose.current = onAfterClose;
+  if (open && !mounted) setMounted(true);
+  // While it closes, a dialog keeps showing exactly what it showed when it was last open.
+  // Whatever its owner changes once `open` turns false (a hit counter or a page navigator
+  // that goes away, a cleared selection) would otherwise reflow the content while it shrinks
+  // or fades out. The same elements are kept, so nothing inside re-renders from new props.
+  // Once it has closed (the <dialog> itself is no longer open), the live children return, so
+  // a closed reader doesn't hold on to its document.
+  const shown = useRef(children);
+  const [, settled] = useState(0);
+  if (open) shown.current = children;
+  const content = open || !ref.current?.open ? children : shown.current;
 
-  useEffect(() => {
+  // Layout effect: showModal() runs before paint, in the same frame the content was committed.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return undefined;
-    if (open !== dialog.open || dialog.hasAttribute('data-closing')) markToggle();
+    const reduce = prefersReducedMotion();
     if (open) {
-      dialog.removeAttribute('data-closing');
-      if (!dialog.open) { opener.current = document.activeElement; dialog.showModal(); }
-      document.documentElement.classList.add('has-modal');
+      if (!dialog.open) {
+        markToggle();
+        opener.current = document.activeElement;
+        dialog.showModal();
+        document.documentElement.classList.add('has-modal');
+        if (reduce) return undefined;
+        const timing = { duration: OPEN_MS, easing: EASE, fill: 'both' };
+        // The full-screen reader covers the window: no backdrop (it would show through as a
+        // grey layer while the reader fades), the page crossfades straight into the reader.
+        const kind = kindOf(dialog);
+        const box = dialog.animate(KEYFRAMES[kind], timing);
+        const backdrop = kind === 'fade' ? null : dialog.animate(KEYFRAMES.fade, { ...timing, pseudoElement: '::backdrop' });
+        // Held at its first frame (1%) for two frames, while the dialog is laid out and painted
+        // once; the fade starts after that.
+        const parts = [box, backdrop].filter(Boolean);
+        parts.forEach((animation) => animation.pause());
+        motion.current = { box, backdrop, preroll: 0 };
+        const state = motion.current;
+        state.preroll = requestAnimationFrame(() => {
+          state.preroll = requestAnimationFrame(() => {
+            state.preroll = 0;
+            if (motion.current === state && !state.closing) parts.forEach((animation) => animation.play());
+          });
+        });
+        return undefined;
+      }
+      // Reopened while closing: play the closing animation forwards again.
+      if (motion.current?.closing) {
+        motion.current.closing = false;
+        motion.current.box.updatePlaybackRate(1);
+        motion.current.backdrop?.updatePlaybackRate(1);
+        motion.current.box.play();
+        motion.current.backdrop?.play();
+      }
       return undefined;
     }
     if (!dialog.open) return undefined;
-    let finished = false;
+    markToggle();
     const finish = () => {
-      if (finished) return;
-      finished = true;
-      dialog.removeAttribute('data-closing');
+      motion.current?.box.cancel();
+      motion.current?.backdrop?.cancel();
+      motion.current = null;
       dialog.close();
       document.documentElement.classList.remove('has-modal');
+      settled((n) => n + 1);
+      if (lazy) setMounted(false);
       afterClose.current?.();
       if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
     };
-    if (prefersReducedMotion()) { finish(); return undefined; }
-    dialog.setAttribute('data-closing', '');
-    const onEnd = (event) => { if (event.target === dialog) finish(); };
-    dialog.addEventListener('animationend', onEnd);
-    const timer = setTimeout(finish, 420);
-    return () => { dialog.removeEventListener('animationend', onEnd); clearTimeout(timer); };
-  }, [open]);
+    if (reduce || !motion.current) { finish(); return undefined; }
+    // Closed before the opening fade began: nothing was seen yet, close at once.
+    if (motion.current.preroll) { cancelAnimationFrame(motion.current.preroll); finish(); return undefined; }
+    // Same curve backwards, a little faster than the opening.
+    const { box, backdrop } = motion.current;
+    motion.current.closing = true;
+    const rate = -(OPEN_MS / CLOSE_MS);
+    const parts = [box, backdrop].filter(Boolean);
+    parts.forEach((animation) => { animation.updatePlaybackRate(rate); animation.play(); });
+    // Close only when every part has faded out; closing earlier drops a half-faded layer in
+    // one frame (the flash).
+    let done = false;
+    Promise.all(parts.map((animation) => animation.finished)).then(() => { if (!done && motion.current?.closing) { done = true; finish(); } }).catch(() => { });
+    return undefined;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => document.documentElement.classList.remove('has-modal'), []);
 
@@ -71,7 +140,7 @@ export function Dialog({ open, onClose, onAfterClose, titleId, className, childr
         if (outside) onClose();
       }}
     >
-      {children}
+      {(!lazy || mounted || open) && content}
     </dialog>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogHeader } from '../../components/Dialog.jsx';
+import { ScrollArea } from '../../components/ScrollArea.jsx';
 import { t } from '../../i18n/index.js';
 
 // Create or rename a space (`request` = { mode: 'create' } | { mode: 'rename', space }).
@@ -47,7 +48,7 @@ export function SpaceDialog({ request, onClose, spaces }) {
         onClose={() => onClose()}
       />
       <form className="space-form" onSubmit={submit} noValidate>
-        <div className="dialog-body">
+        <ScrollArea className="dialog-scroll" viewportClassName="dialog-body">
           <label className="field-label" htmlFor="space-name">{t('workspace.name')}</label>
           <input
             ref={inputRef}
@@ -65,7 +66,7 @@ export function SpaceDialog({ request, onClose, spaces }) {
           <p className={error ? 'field-hint field-hint--error' : 'field-hint'} id="space-name-hint" role={error ? 'alert' : undefined}>
             {error ? t(`workspace.nameErrors.${error}`, { max: spaces.maxName }) : t('workspace.nameHint')}
           </p>
-        </div>
+        </ScrollArea>
         <div className="dialog-footer">
           <button className="button button--secondary" type="button" onClick={() => onClose()}>{t('common.cancel')}</button>
           <button className="button button--primary" type="submit" disabled={!name.trim() || unchanged}>{renaming ? t('spaces.renameAction') : t('workspace.createAction')}</button>

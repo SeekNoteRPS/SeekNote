@@ -1,13 +1,3 @@
-.app-shell {
-  display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  min-height: 100svh;
-}
-
-html.has-drawer {
-  overflow: hidden;
-}
-
 /* ---------- Sidebar: brand · knowledge spaces (self-scrolling) · runtime (pinned) ---------- */
 .sidebar {
   position: sticky;
@@ -45,7 +35,7 @@ html.has-drawer {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 11px;
+  border-radius: 14px;
   background: var(--text);
   color: var(--bg);
   font-family: Georgia, "Times New Roman", serif;
@@ -142,12 +132,9 @@ html.has-drawer {
   padding: 10px var(--space-3) 10px 10px;
   border-radius: var(--radius);
   text-align: left;
-  transition: background-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+  transition: background-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
 }
 
-.space-card:active {
-  transform: scale(.985);
-}
 
 .space-card.is-active {
   background: var(--surface);
@@ -171,7 +158,7 @@ html.has-drawer {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--soft-strong);
   color: var(--muted);
   font-size: var(--text-sm);
@@ -217,32 +204,7 @@ html.has-drawer {
   color: var(--accent-strong);
 }
 
-.space-queued::before {
-  content: "·";
-  margin-right: var(--space-2);
-  color: var(--subtle);
-}
-
-.space-collection {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: var(--space-1);
-  color: var(--subtle);
-  animation: fade-in var(--dur-3) var(--ease-standard) both;
-}
-
-.space-collection .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.space-collection code {
-  font: 11px/1.5 var(--font-mono);
-  overflow-wrap: anywhere;
-}
-
-/* Runtime panel (the brief: show the active backend, quantization and database) */
+/* Runtime panel: engine state, where it runs, vector size and index */
 .runtime {
   display: grid;
   gap: var(--space-2);
@@ -269,7 +231,6 @@ html.has-drawer {
   width: 14px;
   height: 14px;
   color: var(--subtle);
-  transition: transform var(--dur-3) var(--ease-standard), color var(--dur-2) var(--ease-standard);
 }
 
 .runtime-rows {
@@ -308,29 +269,6 @@ html.has-drawer {
   box-shadow: none;
 }
 
-
-/* ---------- Main column ---------- */
-.main {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-x: clip;
-}
-
-/* Asymmetric counterpoint to the centred canvas: rings bleeding off the top-right corner */
-.canvas-motif {
-  position: absolute;
-  z-index: -1;
-  top: -120px;
-  right: -110px;
-  width: 400px;
-  height: 400px;
-  color: var(--accent);
-  pointer-events: none;
-}
-
 .canvas-motif circle {
   fill: none;
   stroke: currentColor;
@@ -352,34 +290,6 @@ html.has-drawer {
 .canvas-motif .dot {
   fill: currentColor;
   stroke: none;
-}
-
-/* Floating islands instead of a full-width bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: calc(var(--topbar-height) + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
-  pointer-events: none;
-}
-
-.topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -24px;
-  z-index: -1;
-  background: linear-gradient(var(--bg) 55%, transparent);
-  opacity: 0;
-  transition: opacity var(--dur-3) var(--ease-standard);
-}
-
-.topbar.is-scrolled::before {
-  opacity: 1;
 }
 
 .island--crumb {
@@ -453,58 +363,8 @@ html.has-drawer {
   flex: 1;
 }
 
-/* WASM fallback notice */
-.backend-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: 640px;
-  margin: var(--space-2) auto 0;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--warning-bg);
-  box-shadow: inset 0 0 0 1px var(--warning-border);
-  color: var(--warning-text);
-  animation: fade-up var(--dur-4) var(--ease-decelerate) both;
-}
-
-.backend-banner-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: color-mix(in oklab, var(--warning-text) 14%, transparent);
-  flex-shrink: 0;
-}
-
-.backend-banner-icon .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.backend-banner p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-
-.backend-banner strong {
-  display: block;
-  font-size: var(--text-sm);
-}
-
-.backend-banner .icon-button {
-  color: inherit;
-}
-
 /* ---------- Drawer (narrow screens) ---------- */
 @media (max-width: 959px) {
-  .app-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .sidebar {
     position: fixed;
@@ -514,7 +374,7 @@ html.has-drawer {
     height: 100dvh;
     padding-top: max(var(--space-5), env(safe-area-inset-top));
     background: var(--surface);
-    border-radius: 0 24px 24px 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     transform: translate3d(-104%, 0, 0);
     visibility: hidden;
     will-change: transform;
@@ -542,14 +402,7 @@ html.has-drawer {
     inset: 0;
     z-index: 35;
     background: var(--overlay);
-    animation: fade-in var(--dur-3) var(--ease-standard) both;
-  }
-
-  .canvas-motif {
-    width: 300px;
-    height: 300px;
-    top: -110px;
-    right: -120px;
+    animation: fade-in var(--dur-3) var(--ease-standard) backwards;
   }
 }
 
@@ -596,7 +449,7 @@ html.has-drawer {
 .brand-mark {
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 20px;
 }
 
@@ -627,21 +480,12 @@ html.has-drawer {
 .space-avatar {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 12px;
   font-size: var(--text-sm);
 }
 
 .space-name {
   font-size: var(--text-md);
-}
-
-.space-collection .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.space-collection code {
-  font-size: 11px;
 }
 
 .space-more {
@@ -656,9 +500,6 @@ html.has-drawer {
 .space-row.has-menu .space-more {
   color: var(--muted);
 }
-
-
-
 
 @media (pointer: coarse) {
   .space-more {
@@ -681,7 +522,7 @@ html.has-drawer {
   width: calc(100% + 12px);
   margin: -6px -6px 0;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 10px;
   text-align: left;
   transition: color var(--ease);
 }
@@ -704,4 +545,278 @@ html.has-drawer {
   .sidebar {
     width: min(316px, 88vw);
   }
+}
+
+/* Live processing state of a space (also while another space is open) */
+.space-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-strong);
+}
+
+.space-activity::before,
+.space-queued::before {
+  content: "·";
+  margin-right: var(--space-2);
+  color: var(--subtle);
+}
+
+.space-activity .status-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.space-create {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--outline, var(--border-strong));
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.space-create .icon {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  margin-inline: 7px;
+}
+
+
+.space-create-row {
+  margin-top: var(--space-1);
+}
+
+
+/* ---------- Layout: the page never scrolls ----------
+   The shell fills the window. Sidebar and content are separate scroll regions (each its own
+   ScrollArea), so scrolling one never moves the other, and the page behind never scrolls. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+/* clip, not hidden: the shell is never a scroll box, so nothing (a scrollIntoView, focus)
+   can scroll the sidebar and the content together; only the content column scrolls. One
+   column: the sidebar lies over it (see "Desktop" below). */
+.app-shell {
+  --sidebar-room: 0px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: clip;
+}
+
+.main {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The content's own scroll region: the top bar floats above it, content scrolls beneath. */
+.content-scroll>.content-viewport {
+  position: relative;
+  padding-top: calc(var(--topbar-height) + env(safe-area-inset-top));
+  overscroll-behavior: contain;
+  scroll-padding-top: calc(var(--topbar-height) + 16px);
+}
+
+/* No edge masks on the large content layer (masks force an extra compositing pass per frame) */
+.content-scroll[data-above="true"]>.content-viewport,
+.content-scroll[data-below="true"]>.content-viewport {
+  mask-image: none;
+}
+
+.content-scroll>.scroll-thumb {
+  top: calc(var(--topbar-height) - 8px);
+}
+
+.sidebar .space-scroll>.scroll-viewport {
+  overscroll-behavior: contain;
+}
+
+.canvas-motif {
+  position: absolute;
+  z-index: -1;
+  top: -120px;
+  right: -110px;
+  width: 400px;
+  height: 400px;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--topbar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  background: linear-gradient(var(--bg) 55%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-standard);
+}
+
+.topbar.is-scrolled::before {
+  opacity: 1;
+}
+
+.sidebar {
+  position: relative;
+  height: 100dvh;
+  width: var(--sidebar-width);
+  min-width: 0;
+}
+
+.sidebar-top .sidebar-toggle {
+  color: var(--muted);
+}
+
+/* Desktop: the content column always spans the whole window and keeps room for the sidebar
+   on its left (--sidebar-room); the sidebar lies over that room. Opening or closing changes
+   the room at once, in one layout, and AppShell then slides the sidebar, the top bar's left
+   group and the canvas from where they were to where they now are, with transforms only
+   (FLIP): nothing is laid out or repainted while they move, text doesn't shimmer, and a
+   second press half way turns them around from wherever they are. Because the column is
+   always full width, nothing is cut off at its edge while the canvas slides. */
+@media (min-width: 960px) {
+  .app-shell {
+    --sidebar-room: var(--sidebar-width);
+  }
+
+  .app-shell.is-collapsed {
+    --sidebar-room: 0px;
+  }
+
+  .app-shell>.sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    height: auto;
+  }
+
+  /* Closed: off its left edge (the slide ends there), then hidden once it has left */
+  .app-shell.is-collapsed>.sidebar {
+    transform: translate3d(-100%, 0, 0);
+    visibility: hidden;
+    transition: visibility 0s linear calc(var(--dur-slow) + 60ms);
+  }
+
+  /* (.app-shell: above the top bar's own padding shorthand further down) */
+  .app-shell .topbar {
+    padding-left: calc(var(--sidebar-room) + max(12px, env(safe-area-inset-left)));
+  }
+
+  .app-shell .content-scroll>.content-viewport {
+    padding-left: var(--sidebar-room);
+  }
+}
+
+@media (max-width: 959px) {
+  .sidebar {
+    position: fixed;
+    width: min(316px, 88vw);
+    transition: transform var(--dur-4) var(--ease-ios), visibility 0s linear var(--dur-4);
+  }
+
+  .sidebar.is-open {
+    transition: transform var(--dur-4) var(--ease-ios), visibility 0s;
+  }
+}
+
+/* ---------- Top bar: flat, attached to the content column (Notion-style) ----------
+   No floating capsules: the space name and the tools sit directly on the bar. The bar has the
+   same height as the sidebar's brand row, so both sides line up whether the sidebar is open,
+   collapsed or sliding. A hairline appears once the content scrolls under it. */
+.topbar {
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+}
+
+.topbar::before {
+  inset: 0;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--hairline);
+}
+
+.topbar .island {
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.topbar .island--crumb {
+  gap: 4px;
+}
+
+.topbar .crumb {
+  padding-left: 2px;
+}
+
+.topbar .crumb strong {
+  font-weight: 600;
+}
+
+.sidebar {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Same height as the top bar: brand and space name sit on one line across the window */
+.sidebar-top {
+  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+}
+
+@media (max-width: 959px) {
+  .sidebar {
+    padding-top: max(var(--space-5), env(safe-area-inset-top));
+  }
+}
+
+/* Scrolling is moved only by the user or one explicit reveal, never by the browser re-anchoring
+   when content inside a fixed-height area changes. */
+.content-scroll>.content-viewport {
+  overflow-anchor: none;
+}
+
+.canvas-motif-clip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: 420px;
+  overflow: hidden;
+  pointer-events: none;
 }
