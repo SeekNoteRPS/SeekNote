@@ -1,0 +1,10 @@
+/node_modules/
+/model/
+/extensions/markdown/dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.tgz
+.seeknote-data/
+http-config.local.json
+/release/
