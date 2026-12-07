@@ -1,0 +1,13 @@
+/* Expandable.jsx: the box clips, the content inside keeps its own layout. The inner box is a
+   flow root, so its children's margins count in the height it measures. */
+.expandable {
+  overflow: hidden;
+}
+
+.expandable-inner {
+  display: flow-root;
+}
+
+.expandable[data-closed]>.expandable-inner {
+  visibility: hidden;
+}

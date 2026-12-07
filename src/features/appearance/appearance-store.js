@@ -1,6 +1,7 @@
 // Appearance preferences, persisted in localStorage and resolved onto <html>:
 //   data-theme="light|dark", data-accent="<name>", data-motion="full|reduce".
 // index.html has a tiny inline copy of `resolve` so the first paint already uses the right theme.
+import { EASE, SLOW } from '../../lib/motion.js';
 export const STORAGE_KEY = 'seeknote:appearance';
 export const ACCENTS = ['sage', 'ocean', 'violet', 'amber', 'rose'];
 export const DEFAULTS = Object.freeze({ mode: 'system', accent: 'sage', motion: 'system' });
@@ -64,7 +65,7 @@ export function runThemeTransition(update, origin) {
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 680, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both', pseudoElement: '::view-transition-new(root)' },
+      { duration: SLOW, easing: EASE, fill: 'both', pseudoElement: '::view-transition-new(root)' },
     );
   }).catch(() => { });
   transition.finished.finally(() => root.classList.remove('theme-reveal'));

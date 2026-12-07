@@ -1,0 +1,64 @@
+/* Two-press destructive button (ConfirmButton.jsx). The resting and the armed face sit in one
+   grid cell: the button is as wide as the wider face in both states. Armed: a red fill, the
+   confirm face, and a bar along the bottom edge that runs out until it disarms. */
+.confirm-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm);
+}
+
+.confirm-faces {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.confirm-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--dur-fast) var(--ease-calm);
+}
+
+.confirm-button:not(.is-armed) .confirm-face.is-confirm,
+.confirm-button.is-armed .confirm-face:not(.is-confirm) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Armed: white on red in both themes. Hover leaves an armed button alone (styles/feedback.css
+   is the only place with hover rules); the element selector keeps these colours above a
+   control's own tone (.tone-danger, a status pill). */
+button.confirm-button.is-armed {
+  background-color: var(--danger-fill);
+  color: var(--on-danger);
+  font-weight: inherit;
+}
+
+.confirm-timer {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: 3px;
+  background: currentColor;
+  opacity: .55;
+  transform-origin: left center;
+  animation: confirm-run var(--confirm-ms, 3000ms) linear forwards;
+}
+
+@keyframes confirm-run {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+:root[data-motion="reduce"] .confirm-timer {
+  animation: none;
+  opacity: .35;
+}

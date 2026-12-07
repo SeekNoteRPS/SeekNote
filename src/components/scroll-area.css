@@ -1,16 +1,24 @@
-/* Overlay scrollbar (see ScrollArea.jsx). Native bar hidden → zero layout width. */
+/* Overlay scrollbar (see ScrollArea.jsx). Native bar hidden → zero layout width.
+   Every rule targets the area's own thumb (>): scroll areas nest (the content column holds
+   the library, the queue …), and an outer area being hovered must not show inner thumbs. */
 .scroll-area { position: relative; display: flex; flex-direction: column; min-height: 0; --thumb-right: 2px; }
-.scroll-viewport { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+/* At either end the wheel / swipe carries on to the page, so the page scrolls wherever the
+   pointer is. Only inside modals and popovers (the page behind is locked) is it contained. */
+/* overflow-anchor: none — only the user (or one explicit reveal) scrolls. With anchoring on, a
+   card growing at the end of a list made the browser scroll the list to hold a node below it. */
+.scroll-viewport { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; overflow-anchor: none; scrollbar-width: none; }
+.dialog .scroll-viewport, .popover-menu .scroll-viewport { overscroll-behavior: contain; }
 .scroll-viewport::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* 12px hit area, 4px visible bar that widens while hovered or dragged */
 .scroll-thumb { position: absolute; top: 0; right: var(--thumb-right); z-index: 2; width: 12px; height: 0; opacity: 0; pointer-events: none; cursor: default; touch-action: none; transition: opacity var(--dur-3) var(--ease-standard); }
 .scroll-thumb::before { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 4px; border-radius: 99px; background: var(--scroll-thumb); transition: width var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard); }
-.scroll-area[data-overflow="true"].is-scrolling .scroll-thumb,
-.scroll-area[data-overflow="true"].is-dragging .scroll-thumb { opacity: 1; }
+.scroll-area[data-overflow="true"].is-scrolling > .scroll-thumb,
+.scroll-area[data-overflow="true"].is-dragging > .scroll-thumb { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .scroll-area[data-overflow="true"]:hover .scroll-thumb { opacity: 1; pointer-events: auto; }
-  .scroll-thumb:hover::before, .scroll-area.is-dragging .scroll-thumb::before { width: 6px; background: var(--scroll-thumb-hover); }
+  /* Only the innermost scroll area under the pointer shows its bar (the page's own bar stays out of the way while a list inside it is hovered). */
+  .scroll-area[data-overflow="true"]:hover:not(:has(.scroll-area[data-overflow="true"]:hover)) > .scroll-thumb { opacity: 1; pointer-events: auto; }
+  .scroll-thumb:hover::before, .scroll-area.is-dragging > .scroll-thumb::before { width: 6px; background: var(--scroll-thumb-hover); }
 }
 
 /* Soft edge fades only on the side that has more content (toggled on scroll, not animated per frame) */

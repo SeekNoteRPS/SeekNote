@@ -9,7 +9,8 @@ export function validateConnector(connector) {
   if (!connector || connector.apiVersion !== 1 || typeof connector.id !== 'string'
     || !/^[a-z][\w-]*$/.test(connector.id) || typeof connector.extract !== 'function'
     || !Array.isArray(connector.extensions) || !connector.extensions.length
-    || connector.extensions.some((ext) => !/^\.[a-z0-9]+$/.test(ext))) {
+    || connector.extensions.some((ext) => !/^\.[a-z0-9]+$/.test(ext))
+    || (connector.maxBytes !== undefined && (!Number.isInteger(connector.maxBytes) || connector.maxBytes < 1))) {
     throw new KnowledgeError('invalid_connector', 'Invalid Connector v1');
   }
   return connector;

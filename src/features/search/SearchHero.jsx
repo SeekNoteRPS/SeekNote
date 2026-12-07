@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { useLocale } from '../../hooks/useLocale.js';
 import { Icon } from '../../components/Icon.jsx';
 import { Phrases } from '../../components/Phrases.jsx';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import { useSearchQuery } from '../../hooks/useSearch.js';
 import { t } from '../../i18n/index.js';
 import { cx, prefersReducedMotion } from '../../lib/format.js';
+import { BASE, EASE, FAST, SLOW } from '../../lib/motion.js';
 import { backendDotClass } from '../engine/BackendStatus.jsx';
 import './search.css';
 
@@ -19,7 +22,52 @@ function greetingKey(hour) {
 
 // Centred search hero on the open canvas (no card). The status chip states where inference
 // runs (local) and which backend this device uses — WebGPU, or the WASM fallback.
-export function SearchHero({ onSearch, probe, onOpenEngine, suggestions = [] }) {
+const isLoading = (query) => query?.state === 'loading';
+const NO_SUGGESTIONS = [];
+
+// Refresh: the old chips fade out, the new set fades in (chips keyed by round), and the button
+// turns once meanwhile. The label and the button keep their place; only the chips change.
+const LEAVE_MS = FAST;
+const REFRESH_MS = FAST + BASE;
+
+function SuggestionRow({ suggestions, round, onRefresh, onPick }) {
+  const [phase, setPhase] = useState('idle'); // idle → leaving → loading → idle
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  function refresh() {
+    if (phase !== 'idle') return;
+    if (prefersReducedMotion()) { onRefresh(); return; }
+    setPhase('leaving');
+    timers.current = [
+      setTimeout(() => { onRefresh(); setPhase('loading'); }, LEAVE_MS),
+      setTimeout(() => setPhase('idle'), REFRESH_MS),
+    ];
+  }
+  const busy = phase !== 'idle';
+  return (
+    <div className="search-suggest">
+      <span className="search-suggest-label">{t(suggestions.every((item) => item.source === 'history') ? 'search.recentLabel' : 'search.suggestedLabel')}</span>
+      {/* Right after the label, so the chips can use the rest of the row */}
+      {onRefresh && (
+        <button className={cx('icon-button icon-button--sm suggest-refresh', busy && 'is-loading')} type="button" onClick={refresh} aria-busy={busy} aria-label={t('search.refreshSuggestions')} title={t('search.refreshSuggestions')}><Icon name="retry" /></button>
+      )}
+      <div className={cx('suggest-set no-scrollbar', phase === 'leaving' && 'is-leaving')} style={{ '--n': suggestions.length }}>
+        {suggestions.map((item, index) => (
+          <button key={`${round}:${item.source}:${item.text}`} style={{ '--i': index }} className="chip suggest-chip" type="button" title={item.text} onClick={() => onPick(item.text)}>
+            <Icon name={item.source === 'history' ? 'clock' : 'file'} />
+            <span>{item.text}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Memoized: during an import the page re-renders often; the hero only when its own props or the
+// language change.
+export const SearchHero = memo(function SearchHero({ onSearch, onType, probe, onOpenEngine, search, suggestions = NO_SUGGESTIONS, suggestionRound = 0, onRefreshSuggestions = null }) {
+  useLocale();
+  const searching = useSearchQuery(search, isLoading);
   const [value, setValue] = useState('');
   // The full hint doesn't fit a phone-width field; use a shorter one rather than cutting it off.
   const compact = useMediaQuery('(max-width: 640px)');
@@ -50,7 +98,7 @@ export function SearchHero({ onSearch, probe, onOpenEngine, suggestions = [] }) 
       if (!prefersReducedMotion()) {
         formRef.current?.animate(
           [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-6px,0,0)' }, { transform: 'translate3d(6px,0,0)' }, { transform: 'translate3d(-3px,0,0)' }, { transform: 'translate3d(0,0,0)' }],
-          { duration: 360, easing: 'cubic-bezier(.2, 0, 0, 1)' },
+          { duration: SLOW, easing: EASE },
         );
       }
       return;
@@ -59,7 +107,7 @@ export function SearchHero({ onSearch, probe, onOpenEngine, suggestions = [] }) 
   }
 
   return (
-    <section className="hero reveal" style={{ '--i': 0 }} aria-labelledby="page-title">
+    <section className="hero reveal" style={{ '--i': 1 }} aria-labelledby="page-title">
       <div className="hero-chips">
         <span className="hero-chip hero-chip--accent"><Icon name="sparkle" /><span>{t(greetingKey(hour))}</span></span>
         <button className="hero-chip hero-chip--status" type="button" onClick={onOpenEngine} aria-label={t('engine.open')}>
@@ -74,26 +122,18 @@ export function SearchHero({ onSearch, probe, onOpenEngine, suggestions = [] }) 
       <form ref={formRef} className="search-form" role="search" aria-label={t('search.label')} onSubmit={submit}>
         <Icon name="search" />
         <label className="sr-only" htmlFor="search-input">{t('search.label')}</label>
-        <input ref={inputRef} id="search-input" type="search" value={value} onChange={(event) => setValue(event.target.value)} placeholder={t(compact ? 'search.placeholderShort' : 'search.placeholder')} autoComplete="off" enterKeyHint="search" />
+        <input ref={inputRef} id="search-input" type="search" value={value} onChange={(event) => { setValue(event.target.value); onType?.(event.target.value); }} placeholder={t(compact ? 'search.placeholderShort' : 'search.placeholder')} autoComplete="off" enterKeyHint="search" />
         <span className="kbd search-kbd" aria-hidden="true">/</span>
-        <button className="button button--primary" type="submit" aria-label={t('search.action')}><span>{t('search.action')}</span><Icon name="arrow" /></button>
+        <button className={cx('button button--primary', searching && 'is-searching')} type="submit" aria-label={t('search.action')} aria-busy={searching}><span>{t(searching ? 'search.searching' : 'search.action')}</span><Icon name="arrow" /></button>
       </form>
 
       {/* Suggestions come only from the user's own material (recent searches, indexed
           headings). With nothing to suggest, a short usage hint takes the row instead. */}
       {suggestions.length > 0 ? (
-        <div className="search-suggest no-scrollbar">
-          <span className="search-suggest-label">{t(suggestions.every((item) => item.source === 'history') ? 'search.recentLabel' : 'search.suggestedLabel')}</span>
-          {suggestions.map((item) => (
-            <button key={`${item.source}:${item.text}`} className="chip" type="button" onClick={() => { setValue(item.text); onSearch(item.text); }}>
-              <Icon name={item.source === 'history' ? 'clock' : 'file'} />
-              <span>{item.text}</span>
-            </button>
-          ))}
-        </div>
+        <SuggestionRow suggestions={suggestions} round={suggestionRound} onRefresh={onRefreshSuggestions} onPick={(text) => { setValue(text); onSearch(text); }} />
       ) : (
         <p className="search-hint"><span className="kbd" aria-hidden="true">/</span><span>{t('search.hintKey')}</span></p>
       )}
     </section>
   );
-}
+});

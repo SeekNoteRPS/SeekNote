@@ -1,13 +1,19 @@
 import { decodeText, KnowledgeError, validateConnector, validateSections } from './contracts.js';
 import { documentConnectors } from './documentConnectors.js';
 
+// Default byte limit for connectors that don't declare their own (plain text formats).
+export const DEFAULT_MAX_BYTES = 2 * 1024 ** 2;
 export const txtConnector = {
-  id: 'text', apiVersion: 1, extensions: ['.txt'],
+  id: 'text', apiVersion: 1, extensions: ['.txt'], maxBytes: DEFAULT_MAX_BYTES,
   async extract({ bytes }) { return { sections: [{ sectionPath: [], text: decodeText(bytes) }] }; },
 };
 
 export class ConnectorRegistry {
-  constructor() { this.connectors = new Map(); this.register(txtConnector); documentConnectors.forEach((connector) => this.register(connector)); }
+  constructor({ overrides = {} } = {}) {
+    this.connectors = new Map();
+    this.register(txtConnector);
+    documentConnectors.forEach((connector) => this.register(overrides[connector.id] ?? connector));
+  }
   register(connector) {
     validateConnector(connector);
     if (this.connectors.has(connector.id) || this.list().some((c) => c.extensions.some((ext) => connector.extensions.includes(ext)))) {
@@ -17,11 +23,15 @@ export class ConnectorRegistry {
   }
   list() { return [...this.connectors.values()]; }
   extensions() { return this.list().flatMap((c) => c.extensions); }
-  supports(name) { return this.extensions().some((ext) => name.toLowerCase().endsWith(ext)); }
-  async extract({ fileName, bytes }) {
-    const connector = this.list().find((c) => c.extensions.some((ext) => fileName.toLowerCase().endsWith(ext)));
+  supports(name) { return Boolean(this.connectorFor(name)); }
+  connectorFor(name) { return this.list().find((c) => c.extensions.some((ext) => name.toLowerCase().endsWith(ext))); }
+  // Each connector may declare maxBytes; formats without one use the plain-text limit.
+  limitFor(name) { return this.connectorFor(name)?.maxBytes ?? DEFAULT_MAX_BYTES; }
+  // onProgress (optional) is passed to connectors that report it, e.g. PDF pages.
+  async extract({ fileName, bytes, onProgress }) {
+    const connector = this.connectorFor(fileName);
     if (!connector) throw new KnowledgeError('unsupported_type', fileName);
-    try { return validateSections(await connector.extract({ fileName, bytes })); }
+    try { return validateSections(await connector.extract({ fileName, bytes, onProgress })); }
     catch (error) {
       if (error instanceof KnowledgeError) throw error;
       const code = ['empty_document', 'parse_failed', 'encrypted_document', 'ocr_required', 'file_too_large', 'doc_service_unavailable'].includes(error.code) ? error.code : 'parse_failed';
@@ -31,8 +41,7 @@ export class ConnectorRegistry {
 }
 
 // Extensions are trusted, local ES modules. No third-party URL is accepted.
-export async function loadRegistry({ manifest, loadModule, base = 'http://localhost/extensions/' } = {}) {
-  const registry = new ConnectorRegistry();
+export async function loadRegistry({ manifest, loadModule, base = 'http://localhost/extensions/', registry = new ConnectorRegistry() } = {}) {
   const failures = [];
   for (const item of manifest ?? []) {
     if (!item.enabled) continue;

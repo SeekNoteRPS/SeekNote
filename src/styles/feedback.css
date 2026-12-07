@@ -1,0 +1,75 @@
+/* ---------- Pointer feedback for the whole page: defined here and nowhere else ----------
+   Feature styles say what a control is (its class) and how it looks at rest. How it answers
+   the pointer is decided in this file, so changing it here changes it everywhere.
+
+   Hover never darkens a control's background. It strengthens what the control already shows:
+     ink      text and icon buttons, select triggers, filter options, close buttons: the colour
+              rises to --ink-hover (default: the text colour). Toned controls (.tone-accent,
+              .tone-danger) keep their hue and deepen it.
+     outline  chips, secondary buttons, the drop zone, dashed "create" rows, status pills,
+              check boxes: the outline takes --outline-hover (default: the accent border).
+              Each draws its outline with var(--outline, <its resting colour>).
+     forward  controls that open a panel (.is-forward, a trailing chevron): the chevron moves
+              2px towards it.
+     row      items of menus and list boxes: a light tint, because the whole row is the target.
+   Primary buttons keep their light overlay. Presses add nothing (no scale, no tint), and an
+   armed confirm button (.is-armed) keeps its own colours. Fine pointers only. */
+
+:where(.text-button, .icon-button, .select-trigger, .category-option, .toast-close, .library-check, .space-create, .hero-chip--status) {
+  --ink-hover: initial;
+}
+
+/* (Select triggers and filter options get theirs from the focus rules in controls.css.) */
+:where(.text-button, .icon-button, .toast-close, .library-check) {
+  transition: color var(--dur-fast) var(--ease-calm);
+}
+
+.tone-accent {
+  color: var(--accent-strong);
+  --ink-hover: color-mix(in oklab, var(--accent-strong) 72%, var(--text));
+}
+
+.tone-danger {
+  color: var(--danger);
+  --ink-hover: color-mix(in oklab, var(--danger) 72%, var(--text));
+}
+
+:where(.chip, .button--secondary, .intake-drop, .space-create, .model-action, .model-item, .hero-chip--status, .library-check, .doc-check) {
+  --outline: initial;
+  --outline-hover: initial;
+}
+
+:where(.chip, .button--secondary, .intake-drop, .space-create, .model-action, .model-item, .hero-chip--status, .doc-icon, .library-check-box) {
+  transition: color var(--dur-fast) var(--ease-calm), border-color var(--dur-fast) var(--ease-calm), box-shadow var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm);
+}
+
+:where(.is-forward)>.icon:last-child {
+  transition: transform var(--dur-fast) var(--ease-calm), color var(--dur-fast) var(--ease-calm);
+}
+
+.button--primary::after {
+  transition: opacity var(--dur-fast) var(--ease-calm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.text-button, .icon-button, .select-trigger, .category-option, .toast-close, .library-check, .space-create, .hero-chip--status, .is-forward):not(:disabled):not(.is-armed):not(.is-on):hover {
+    color: var(--ink-hover, var(--text));
+  }
+
+  :is(.chip, .button--secondary, .intake-drop, .space-create, .model-action, .model-item, .hero-chip--status, .library-check, .doc-check):not(:disabled):not(.is-armed):hover {
+    --outline: var(--outline-hover, var(--accent-border));
+  }
+
+  .is-forward:not(:disabled):hover>.icon:last-child {
+    transform: translate3d(2px, 0, 0);
+    color: var(--text);
+  }
+
+  .popover-menu>button:not(:disabled):hover {
+    background: var(--soft);
+  }
+
+  .button--primary:not(:disabled):hover::after {
+    opacity: .1;
+  }
+}
