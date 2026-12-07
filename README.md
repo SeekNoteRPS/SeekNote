@@ -39,7 +39,11 @@ npm run release
 
 全部 AI 测试文件统一在 ai-tests/。详见 ai-tests/README.md 和 docs/VERIFICATION.md。npm run release 生成 release-build/SeekNote-0.1.0/，内含模型、运行时、Markdown 及已打包 DOC 服务；运行 start.cmd，无需 npm install。
 
-## SortAI 与历史
+## 可复用接口插件
+
+plugins/seeknote-sdk/ 已实现可移植浏览器 SDK，提供统一导入、真实 E5、来源检索、空间/文档管理和 Connector 注册。执行 npm run build:plugin 生成工作区 output/SeekNote_接口插件；该文件夹可整体复制到其他网页项目，不依赖原 SeekNote 页面。接入和类型契约见插件的 README.md、API.md、index.d.ts 和 plugin.json。特定 MCP/GPT 协议仍为后续适配项。
+
+## SortAI 与历史记录
 
 ../sortai 为真实 clone 的参考源码，与 project 并列。参考提交 a3f738174577ac6d9587c1bf462439bf26674bb9，主要参照 document-parser-worker/src/extractors.js 的逐页 PDF、正文和表格、工作表提取思路。SeekNote 不引入其云端数据库、模型网关和对象存储。
 
