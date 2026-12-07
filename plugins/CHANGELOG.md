@@ -6,6 +6,11 @@
 - 打开结构版本或向量维度不一致的旧索引时清空全部内容，`openDocumentIndex` 返回 `indexCleared: true`，并在标准错误输出提示重新导入。
 - 新增回归用例：384 维旧索引在打开时被清空，第二次打开不再清空。
 
+## 0.6.1 Jupyter Notebook 导入
+
+- 支持导入 `.ipynb`，索引 Markdown 单元、代码和文本输出，并在检索结果保留单元格编号。
+- 远程附件可用 `application/x-ipynb+json` 标识 Notebook。
+
 ## 0.6.0 本地文档管理
 
 - 提供按知识空间列出文档和按文档 ID 删除的本地管理命令。

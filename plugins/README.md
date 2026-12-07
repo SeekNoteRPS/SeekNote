@@ -137,7 +137,7 @@ npm.cmd run admin -- delete --space demo --id '列表返回的文档 ID'
 
 在插件目录运行 `npm ci`、`npm run check`、`npm test` 和 `npm run release:build`。打包输出放在 `release/`。可通过 `SEEKNOTE_RELEASE_DIR` 指定自定义产物位置。
 
-- `seeknote-mcp-0.6.0.tgz` 包含服务源码、两个启动入口、客户端说明、VSIX、测试样例与锁定依赖信息。解包后在 `package/` 内运行 `npm ci`。示例 PDF 位于 `tests/plugin/fixtures/two-pages.pdf`。
+- `seeknote-mcp-0.6.1.tgz` 包含服务源码、两个启动入口、客户端说明、VSIX、测试样例与锁定依赖信息。解包后在 `package/` 内运行 `npm ci`。示例 PDF 位于 `tests/plugin/fixtures/two-pages.pdf`。
 - `seeknote-connector-markdown-1.0.0.tgz` 是独立 Connector。解包后将模块放入受信任的扩展目录，配置清单里的 `entry` 指向其 `index.js`，随后重启插件。
 - `SHA256SUMS.txt` 包含两个产物的 SHA-256。`MODEL-ASSETS.json` 记录两个 GTE INT8 模型文件的目录、尺寸和 SHA-256。模型单独放置，通过 `SEEKNOTE_MODEL_DIR` 指向模型目录，再运行 `npm run verify:models`。
 - 指定模型目录后，使用 `npm run test:model`、`npm run test:mcp` 和 `npm run test:http` 执行本地回归。
