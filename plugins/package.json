@@ -1,0 +1,56 @@
+{
+  "name": "@seeknote/mcp",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "SeekNote standalone local document indexing and retrieval core",
+  "license": "MIT",
+  "exports": "./index.js",
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
+  "files": [
+    "index.js",
+    "example.mjs",
+    "src/",
+    "extensions/extensions.json",
+    "extensions/markdown/index.js",
+    "extensions/markdown/build.mjs",
+    "extensions/markdown/package.json",
+    "scripts/",
+    "tests/plugin/",
+    "SeekNote-MCP-开发任务说明.md",
+    "CHANGELOG.md",
+    "server.mjs",
+    "http-server.mjs",
+    "http-config.example.json",
+    "clients/",
+    "MODEL-ASSETS.json",
+    "npm-shrinkwrap.json"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test ../tests/plugin/*.test.mjs",
+    "test:model": "node --test ../tests/plugin/model-smoke.mjs",
+    "build:extension": "npm --prefix extensions/markdown run build",
+    "start": "node server.mjs",
+    "test:mcp": "node --test ../tests/plugin/mcp-smoke.mjs",
+    "start:http": "node http-server.mjs",
+    "test:http": "node --test ../tests/plugin/http-smoke.mjs",
+    "release:build": "node scripts/package-release.mjs",
+    "verify:models": "node scripts/verify-models.mjs",
+    "admin": "node scripts/admin.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "busboy": "1.6.0",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.3",
+    "ipaddr.js": "2.5.0",
+    "jose": "6.3.0",
+    "pdfjs-dist": "6.5.438",
+    "word-extractor": "1.0.4",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "seeknote": {
+      "type": "http",
+      "url": "https://seeknote.example.com/mcp",
+      "tools": [
+        "import_documents",
+        "get_import_status",
+        "search_documents"
+      ]
+    }
+  }
+}
