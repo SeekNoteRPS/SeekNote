@@ -29,6 +29,11 @@ export function useAnchoredPopover({ align = 'end', onOpen, boxRef } = {}) {
         popover.style.left = `${box.left}px`;
         popover.style.right = 'auto';
         popover.style.width = `${box.width}px`;
+      } else if (align === 'start') {
+        // Left edges aligned, kept 8px inside the viewport.
+        const width = parseFloat(getComputedStyle(popover).width) || 0;
+        popover.style.left = `${Math.max(8, Math.min(anchor.left, viewport.clientWidth - width - 8))}px`;
+        popover.style.right = 'auto';
       } else {
         // Keep an 8px margin on both sides; a declared CSS width is readable before opening.
         const width = parseFloat(getComputedStyle(popover).width) || 0;
@@ -38,7 +43,9 @@ export function useAnchoredPopover({ align = 'end', onOpen, boxRef } = {}) {
       }
       popover.style.top = below ? `${anchor.bottom + GAP}px` : 'auto';
       popover.style.bottom = below ? 'auto' : `${viewport.clientHeight - anchor.top + GAP}px`;
+      // Which corner it grows from (controls.css).
       popover.dataset.side = below ? 'below' : 'above';
+      popover.dataset.align = align;
     };
     const toggled = (event) => {
       const isOpen = event.newState === 'open';

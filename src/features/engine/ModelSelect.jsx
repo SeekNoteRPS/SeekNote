@@ -24,7 +24,8 @@ export function modelOptions(model) {
 }
 
 // Select trigger + listbox (top-layer popover). The trigger shows the precision that will
-// load and its size; the cache state sits on the line below it (ModelProgress).
+// load ("INT8 自动" while on auto); its files and their size sit on the line below
+// (ModelProgress).
 export function ModelSelect({ model, labelledBy, boxRef }) {
   const listId = useId();
   const popover = useAnchoredPopover({ align: 'stretch', boxRef, onOpen: (node) => (node.querySelector('[aria-selected="true"]') ?? node.querySelector('button'))?.focus() });
@@ -43,7 +44,7 @@ export function ModelSelect({ model, labelledBy, boxRef }) {
       >
         <span id={`${listId}-value`}>
           <strong>{model.precision ?? t('common.emptyValue')}</strong>
-          {model.weight && <span className="model-select-size">{formatSize(model.weight.bytes)}</span>}
+          {model.choice === 'auto' && <span className="model-select-size">{t('model.autoTag')}</span>}
         </span>
         <Icon name="chevron" />
       </button>
