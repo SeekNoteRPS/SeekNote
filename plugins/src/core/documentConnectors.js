@@ -3,33 +3,22 @@ import { extractDocx, extractPptx, extractXlsx } from './office.js';
 import { KnowledgeError, decodeText } from './contracts.js';
 import { extractPdfText } from './pdf-extraction.js';
 import { parseDoc } from '../doc-parser.js';
+import { codeBlocks } from './codeBlocks.js';
+import { extractNotebook } from './notebook.js';
 const OFFICE_MAX = 20 * 1024 ** 2;
 
 // Source code: blocks of up to 40 lines (cut at blank lines where possible), each an atomic unit
 // that remembers its line range and language, so hits point at exact lines.
 export { CODE_LANGUAGES };
-const BLOCK_LINES = 40;
-const BLOCK_CHARS = 1600;
 
 export function extractCode(fileName, bytes) {
   const ext = Object.keys(CODE_LANGUAGES).find((e) => fileName.toLowerCase().endsWith(e));
   const text = decodeText(bytes);
   const lines = text.split(/\r?\n/);
   const sections = [];
-  let start = 0;
-  while (start < lines.length) {
-    let end = start;
-    let chars = 0;
-    // Grow to the limit, then step back to the last blank line inside the block if there is one.
-    while (end < lines.length && end - start < BLOCK_LINES && chars + lines[end].length <= BLOCK_CHARS) { chars += lines[end].length + 1; end += 1; }
-    if (end === start) end = start + 1;
-    if (end < lines.length) {
-      const blank = lines.slice(start, end).map((line) => !line.trim()).lastIndexOf(true);
-      if (blank > BLOCK_LINES / 3) end = start + blank + 1;
-    }
+  for (const { start, end } of codeBlocks(lines)) {
     const body = lines.slice(start, end).join('\n');
     if (body.trim()) sections.push({ sectionPath: [], text: body, source: { kind: 'code', language: CODE_LANGUAGES[ext], line: start + 1, endLine: end } });
-    start = end;
   }
   if (!sections.length) throw new KnowledgeError('empty_document', 'No code');
   return { sections };
@@ -37,6 +26,7 @@ export function extractCode(fileName, bytes) {
 
 export const documentConnectors = [
   { id: 'code', apiVersion: 1, extensions: Object.keys(CODE_LANGUAGES), maxBytes: 2 * 1024 ** 2, extract: ({ fileName, bytes }) => extractCode(fileName, bytes) },
+  { id: 'ipynb', apiVersion: 1, extensions: ['.ipynb'], maxBytes: OFFICE_MAX, extract: ({ bytes }) => extractNotebook(bytes) },
   {
     id: 'pdf', apiVersion: 1, extensions: ['.pdf'], maxBytes: OFFICE_MAX,
     async extract({ bytes, onProgress }) {

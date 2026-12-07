@@ -29,3 +29,15 @@ test('Attachments without names or MIME hints can be dispatched by PDF and Offic
   ]);
   assert.ok(result.every(({ bytes, error }) => bytes && !error));
 });
+
+test('Attachments without filenames recognize the Notebook MIME type', async () => {
+  const bytes = Buffer.from('{"nbformat":4,"cells":[]}');
+  const [file] = await loadAttachments(
+    [{ file_id: 'notebook', download_url: 'notebook', mime_type: 'application/x-ipynb+json' }],
+    [{ extensions: ['.ipynb'], maxBytes: 20 * 1024 ** 2 }],
+    async () => Object.assign(Readable.from([bytes]), {
+      statusCode: 200, headers: { 'content-type': 'application/octet-stream' },
+    }),
+  );
+  assert.deepEqual(file, { fileName: 'attachment-1.ipynb', bytes });
+});
